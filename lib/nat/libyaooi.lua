@@ -1,8 +1,9 @@
-local field = require "tal.table.field";
 local ffi = require "nat.ffi";
 local libc = require "nat.libc";
-local errors = require "tal.errors";
 local objects = require "nat.utils.objects";
+
+local field = require "tal.table.field";
+local errors = require "tal.errors";
 local sig = require "tal.sig";
 local error = errors.throw;
 
