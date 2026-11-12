@@ -49,6 +49,7 @@ function file:close() end
 local dir = {};
 
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return string name
 function dir:next(udata) end
 function dir:close() end
@@ -56,6 +57,7 @@ function dir:close() end
 --- @class tal._backend.server
 local server = {};
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal._backend.fd client
 --- @return string ip
 --- @return integer port
@@ -71,6 +73,7 @@ function iterenv:close() end
 --- @class tal._backend.process
 local process = {};
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return integer code
 function process:wait(udata) end
 -- TODO: add close()
@@ -96,41 +99,45 @@ function _backend:openfd(fd, owned) end
 --- @param flags tal.io.open_flags
 --- @param mode integer
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal._backend.fd file
 function _backend:open(udata, path, flags, mode) end
 --- @param path string
 --- @param mode integer
 --- @return fun()? cancel
---- @return true ok
+--- @return boolean? ok
 function _backend:mkdir(udata, path, mode) end
 --- @param path string
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal._backend.dir dir
 function _backend:opendir(udata, path) end
 
 --- @param src string
 --- @param dst string
 --- @return fun()? cancel
---- @return true ok
+--- @return boolean? ok
 function _backend:symlink(udata, src, dst) end
 --- @param src string
 --- @param dst string
 --- @return fun()? cancel
---- @return true ok
+--- @return boolean? ok
 function _backend:hardlink(udata, src, dst) end
 --- @param path string
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return string res
 function _backend:readlink(udata, path) end
 --- @param path string
 --- @return fun()? cancel
---- @return true ok
+--- @return boolean? ok
 function _backend:remove(udata, path) end
 
 --- @param addr string
 --- @param port integer
 --- @param protocol "tcp" | "udp"
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal._backend.fd client
 function _backend:connect(udata, addr, port, protocol) end
 --- @param addr string
@@ -138,11 +145,13 @@ function _backend:connect(udata, addr, port, protocol) end
 --- @param protocol "tcp" | "udp"
 --- @param max_n integer
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal._backend.server server
 function _backend:bind(udata, addr, port, protocol, max_n) end
 --- @param name string
 --- @param flags tal.os.net.addrinfo_flags
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return string[] addrs
 function _backend:getaddrinfo(udata, name, flags) end
 
@@ -152,8 +161,10 @@ function _backend:getaddrinfo(udata, name, flags) end
 --- @param stdin? boolean
 --- @param stdout? boolean
 --- @param stderr? boolean
---- @return fun()? cancel
---- @return { proc: tal._backend.process, stdin?: tal._backend.fd, stdout?: tal._backend.fd, stder?: tal._backend.fd }
+--- @return tal._backend.process proc
+--- @return tal._backend.fd? stdin
+--- @return tal._backend.fd? stdout
+--- @return tal._backend.fd? stderr
 function _backend:spawn(udata, argv, env, cwd, stdin, stdout, stderr) end
 
 --- @param signal tal.signal
@@ -163,6 +174,7 @@ function _backend:sig_on(signal) end
 --- @return true
 function _backend:sig_off(signal) end
 --- @return fun()? cancel
+--- @return boolean? ok
 --- @return tal.signal
 function _backend:sig_wait(udata) end
 
