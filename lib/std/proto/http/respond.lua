@@ -34,7 +34,7 @@ return function (conn, code, hdrs, body, req_hdrs)
 		hdrs:set("etag", etag);
 	end
 
-	if req_hdrs and req_hdrs:get "if-none-match" == etag then
+	if req_hdrs and etag and req_hdrs:get "if-none-match" == etag then
 		if type(body) == "table" then body:close() end
 
 		http.write_res(conn, { code = 304, headers = hdrs });
