@@ -96,8 +96,14 @@ function strtxt:pipe(src, close)
 		end
 	elseif is(src, "std.strtxt") then
 		self.str:pipe(src.str, close);
+		return;
 	else
 		self.str:pipe(src --[[@as std.str]], close);
+		return;
+	end
+
+	if close then
+		self:close();
 	end
 
 	return self;
