@@ -58,9 +58,9 @@ function strtxt:write(...)
 			val = tostring(val);
 		end
 
-		local ref = objects.add(val);
-		self.str:fullwrite(ffi.cast("char*", val), #val);
-		objects.del(ref);
+		local unpin, ref, len = ffi.toptr_manual(val)
+		self.str:fullwrite(ref, len);
+		unpin();
 	end
 end
 function strtxt:flush()

@@ -32,16 +32,23 @@ end
 function ffi.toptr_unsafe(str)
 	return ffi.cast("char*", str), #str;
 end
---- This function pins `str` to a global table. Use this only if the returned pointer will outlive `str`
+--- This function pins `str` to a global table. Use this if you want to manually unpin the ref
 --- @param str string | string.buffer
---- @return ffi.cdata*, integer
-function ffi.toptr(str)
+--- @return fun() unpin, ffi.cdata*, integer
+function ffi.toptr_manual(str)
 	local ptr = ffi.cast("char*", str);
 	local str_key = strings_i;
 	strings_i = strings_i + 1;
 	strings[str_key] = str;
-	ffi.gc(ptr, function () strings[str_key] = nil end)
-	return ptr, #str;
+	return function () strings[str_key] = nil end, ptr, #str;
+end
+--- This function pins `str` to a global table. Use this only if the returned pointer will outlive `str`
+--- @param str string | string.buffer
+--- @return ffi.cdata*, integer
+function ffi.toptr(str)
+	local gc, ptr, len = ffi.toptr_manual(str);
+	ffi.gc(ptr, gc);
+	return ptr, len;
 end
 
 if jit.os == "Windows" then
