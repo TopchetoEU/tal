@@ -1,4 +1,4 @@
-local fs = require "std.os.fs";
+local fs = require "tal.fs.init";
 
 local function ask(prompt)
 	local rawend = fs.ttyraw();

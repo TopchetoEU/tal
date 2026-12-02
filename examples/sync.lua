@@ -1,7 +1,7 @@
 -- An example use of tal's pipes
 
-local pipe = require "std.sync.pipe";
-local loop = require "std.loop";
+local pipe = require "tal.sync.pipe";
+local loop = require "tal.loop";
 
 return function()
 	loop.fork(function()

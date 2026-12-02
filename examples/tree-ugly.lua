@@ -1,7 +1,7 @@
 -- A simpler version of examples.tree
 
-local fs = require "std.os.fs";
-local path = require "std.path";
+local fs = require "tal.fs.init";
+local path = require "tal.path";
 
 local function list(curr_path, depth)
 	if assert(fs.stat(curr_path)).type ~= "dir" then return end

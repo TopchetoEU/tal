@@ -1,4 +1,4 @@
-local json = require "std.fmt.json";
+local json = require "tal.fmt.json";
 local utils = {};
 
 --- @param stream std.strtxt
@@ -12,7 +12,7 @@ end
 function utils.write_string(stream, str)
 	stream:write(str:quote(), "\n");
 end
--- --- @param stream std.io.stream
+-- --- @param stream tal.io.stream
 -- function utils.read_string(stream)
 -- 	local slen, err = stream:read(4);
 -- 	if not slen then return nil, err end
@@ -26,7 +26,7 @@ end
 -- 	return stream:read(len);
 -- end
 
--- --- @param stream std.io.stream
+-- --- @param stream tal.io.stream
 -- --- @param str string
 -- function utils.write_string(stream, str)
 -- 	local len = #str;

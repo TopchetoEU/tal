@@ -1,5 +1,5 @@
 local ffi = require "nat.ffi";
-local errors = require "std.errors";
+local errors = require "tal.errors";
 
 local libc = ffi.C;
 ffi.cdef [[
@@ -19,7 +19,7 @@ const char *strrchr(const char *str, char c);
 const char *memrchr(const char *str, char c, size_t n);
 ]];
 
-local c = { [require "std.package.strongtag"] = true };
+local c = { [require "tal.package.strongtag"] = true };
 
 c.NULL = ffi.cast("void*", 0);
 

@@ -1,8 +1,8 @@
 --- @class ffilib
 local ffi = require "ffi";
-local pkgpath = require "std.package.path";
-local path_err = require "std.package.path_err";
-local errors = require "std.errors";
+local pkgpath = require "tal.package.path";
+local path_err = require "tal.package.path_err";
+local errors = require "tal.errors";
 local jit = require "jit";
 
 local strings = {};
@@ -72,7 +72,6 @@ ffi.roots = {};
 for part in (os.getenv "FFI_ROOTS" or ""):gmatch "[^;]+" do
 	ffi.roots[#ffi.roots + 1] = part;
 end
-ffi.roots[#ffi.roots + 1] = ".";
 
 -- if jit.os == "Windows" then
 -- 	if not ffi.roots:find "C:\\Windows\\System32" then

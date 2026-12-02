@@ -1,6 +1,6 @@
-local keys = require "std.con.keys";
-local utf8 = require "std.fmt.utf8";
-local ansi = require "std.con.ansi";
+local keys = require "tal.con.keys";
+local utf8 = require "tal.fmt.utf8";
+local ansi = require "tal.con.ansi";
 
 --- @param k std.con.keys
 local function pmain(k)

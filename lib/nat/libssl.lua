@@ -1,6 +1,6 @@
 local ffi = require "ffi";
 local objects = require "nat.utils.objects";
-local field = require "std.field";
+local field = require "tal.table.field";
 
 local libssl = ffi.load "ssl";
 ffi.cdef [[
@@ -56,7 +56,7 @@ ffi.cdef [[
 
 local ssl_field = field();
 
-local ssl = { [require "std.package.strongtag"] = true };
+local ssl = { [require "tal.package.strongtag"] = true };
 
 --- @class nat.libssl.ssl_ctx: ffi.cdata*
 local ssl_ctx = {};

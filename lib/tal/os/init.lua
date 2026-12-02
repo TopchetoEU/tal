@@ -1,0 +1,62 @@
+local time = require "tal.os.time";
+local env = require "tal.os.env";
+local proc = require "tal.os.proc";
+local impl = require "tal._backend.init";
+local loop = require "tal.loop";
+local jit = require "jit";
+
+-- VERY bad way of gauging this, this will stay until libev v0.3
+local old_time = os.time;
+local os = {
+	date = os.date,
+	exit = os.exit,
+	rename = os.rename,
+	setlocale = os.setlocale,
+	tmpname = os.tmpname,
+};
+
+os.os = jit.os;
+os.atch = jit.arch;
+
+--- @param a number
+--- @param b number
+function os.difftime(a, b)
+	return a - b;
+end
+function os.clock()
+	return time.time "cpu";
+end
+--- @param arg? osdateparam
+function os.time(arg)
+	if arg then
+		return old_time(arg);
+	else
+		return time.time "real";
+	end
+end
+--- @param path string
+function os.remove(path)
+	loop.await(impl:remove(coroutine.running(), path));
+	return true;
+end
+
+os.getenv = env.get;
+os.setenv = env.set;
+os.iterenv = env.iter;
+
+--- @param cmd string
+function os.execute(cmd)
+	if os.os == "Windows" then
+		local code = proc.new { argv = { "cmd", "/c", cmd } }:wait();
+		if code ~= 0 then error(proc.err.new(code)) end
+	elseif os.os ~= "Other" then
+		local code = proc.new { argv = { "sh", "-c", cmd }, path = true }:wait();
+		if code ~= 0 then error(proc.err.new(code)) end
+	else
+		error "unknown OS, can't perform commands";
+	end
+
+	return true;
+end
+
+return os;

@@ -1,5 +1,5 @@
-local keys = require "std.con.keys";
-local printing = require "std.con.printing";
+local keys = require "tal.con.keys";
+local printing = require "tal.con.printing";
 
 return function ()
 	local k = keys.new();

@@ -1,10 +1,6 @@
-local errors = require "std.errors";
-local printing = require "std.con.printing";
-local loop = require "std.loop";
-local fs = require "std.os.fs";
+local loop = require "tal.loop";
+local fs = require "tal.fs.init";
 local ffi = require "nat.ffi";
-
--- local stderr = _ENV.old_io.stderr;
 
 local function start_lldebugger()
 	local dbgenv = setmetatable({
@@ -20,7 +16,7 @@ local function start_lldebugger()
 end
 
 return function (entry_mod, ...)
-	local ok, e = errors.spcall(function (...)
+	local ok, e = spcall(function (...)
 		table.insert(package.roots, fs.path "cwd");
 		table.insert(ffi.roots, fs.path "cwd");
 
@@ -48,6 +44,6 @@ return function (entry_mod, ...)
 	end, ...);
 
 	if not ok then
-		printing.eprint(tostring(e), nil, function (line) return io.stderr:write(line, "\n") end);
+		eprint(tostring(e), nil, function (line) return io.stderr:write(line, "\n") end);
 	end
 end

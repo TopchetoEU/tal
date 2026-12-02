@@ -1,9 +1,9 @@
-local field = require "std.field";
+local field = require "tal.table.field";
 local ffi = require "nat.ffi";
 local libc = require "nat.libc";
-local errors = require "std.errors";
+local errors = require "tal.errors";
 local objects = require "nat.utils.objects";
-local sig = require "std.sig";
+local sig = require "tal.sig";
 local error = errors.throw;
 
 local has_lib, libyaooi = pcall(ffi.load, "yaooi");
@@ -346,7 +346,7 @@ if has_lib then
 end
 
 local yaooi = {
-	[require "std.package.strongtag"] = true,
+	[require "tal.package.strongtag"] = true,
 	has_lib = has_lib,
 };
 
@@ -608,7 +608,7 @@ end
 --- @param req nat.libyaooi.req
 --- @return fun()? cancel
 --- @return boolean? ok
---- @return std.io.stat
+--- @return tal.io.stat
 function yaooi.fd:stat(req)
 	local pres = ffi.new("yo_stat_t[1]");
 	return yo_sync_call(libyaooi.yoa_stat, req_prep(req, function ()
@@ -816,7 +816,7 @@ function yaooi.enviter:__gc()
 end
 
 --- @param path string
---- @param flags std.io.open_flags
+--- @param flags tal.io.open_flags
 --- @param mode? integer | string
 --- @return nat.libyaooi.fd file
 function yaooi.file_open(path, flags, mode)

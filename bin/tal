@@ -1,4 +1,31 @@
-#!/usr/bin/env sh
+#!/bin/env luajit
 
-DIRNAME="$(realpath "$(dirname "$0")"/..)"
-exec luajit "$DIRNAME/lib/lua/tal.lua" "$@"
+--- @type string
+local bin_dir = arg[0]:match "^(.-)[\\/]*[^\\/]+[\\/]*$" or error "invalid arg[0]";
+
+local function test(path)
+	local f = io.open(path, "r");
+	if f then f:close() end
+	return f ~= nil;
+end
+
+local root;
+
+if test(bin_dir .. "/../lib/lua/tal/init.lua") then
+	root = bin_dir .. "/../lib/lua";
+elseif test(bin_dir .. "/../lib/tal/init.lua") then
+	root = bin_dir .. "/../lib";
+else
+	root = nil;
+end
+
+local tal;
+if root then
+	tal = dofile(root .. "/tal/init.lua");
+else
+	tal = require "tal";
+end
+
+return tal(root)
+	.require "tal.entry"
+	("tal.cli", ...);

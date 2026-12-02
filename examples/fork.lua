@@ -1,7 +1,7 @@
 -- Demonstrates tal's concurrent capabilities
 
-local loop = require "std.loop";
-local time = require "std.os.time";
+local loop = require "tal.loop";
+local time = require "tal.os.time";
 
 return function ()
 	loop.fork(function ()

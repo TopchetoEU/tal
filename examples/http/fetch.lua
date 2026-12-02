@@ -1,7 +1,7 @@
-local headers = require "std.proto.http.headers";
-local fetch = require "std.proto.http.fetch";
-local io = require "std.io";
-local argp = require "std.argp";
+local headers = require "tal.proto.http.headers";
+local fetch = require "tal.proto.http.fetch";
+local io = require "tal.io";
+local argp = require "tal.argp";
 
 return function (...)
 	local url;

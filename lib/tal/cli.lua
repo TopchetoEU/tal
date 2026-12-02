@@ -1,5 +1,5 @@
-local path = require "std.path";
-local argp = require "std.argp";
+local path = require "tal.path";
+local argp = require "tal.argp";
 local readline;
 local cli = {};
 

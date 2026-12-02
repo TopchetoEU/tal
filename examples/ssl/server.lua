@@ -1,11 +1,11 @@
-local io = require "std.io";
-local loop = require "std.loop";
-local argp = require "std.argp";
-local json = require "std.fmt.json";
-local pipe = require "std.sync.pipe";
-local ssl = require "std.proto.ssl";
-local net = require "std.os.net";
-local signal = require "std.os.signal";
+local io = require "tal.io";
+local loop = require "tal.loop";
+local argp = require "tal.argp";
+local json = require "tal.fmt.json";
+local pipe = require "tal.sync.pipe";
+local ssl = require "tal.proto.ssl";
+local net = require "tal.os.net";
+local signal = require "tal.os.signal";
 
 local utils = require "examples.ssl.utils";
 

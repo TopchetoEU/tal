@@ -1,6 +1,6 @@
 local ffi = require "ffi";
 local libc = require "nat.libc";
-local errors = require "std.errors";
+local errors = require "tal.errors";
 
 local libz = ffi.load "z";
 ffi.cdef [[
@@ -74,7 +74,7 @@ ffi.cdef [[
 	int deflate(z_streamp strm, z_flush_type flush);
 ]];
 
-local zlib = { [require "std.package.strongtag"] = true };
+local zlib = { [require "tal.package.strongtag"] = true };
 
 --- @class nat.libz.inflate_opts
 --- @field format? "detect" | "zlib" | "gzip" | "raw"

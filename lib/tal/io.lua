@@ -1,0 +1,119 @@
+local sig  = require "tal.sig";
+local proc = require "tal.os.proc";
+local fs = require "tal.fs.init";
+
+-- A wrapper around my libraries to mirror lua's "io" global library
+
+--- @alias tal.io.readmode
+--- | integer Reads n amount of chars
+--- | nil Same as "l"
+--- |>"l" Reads a line (without the terminating \n)
+--- | "L" Reads a line (with the terminating \n)
+--- | "a" Reads the remainder of the stream
+--- | "c" Reads a chunk of data, the size of which is determined by the underlying stream. Useful in network streams
+
+--- @alias tal.io.open_flags string
+--- |+ "r" Read
+--- |+ "w" Write
+--- |+ "a" Append
+--- |+ "c" Create
+--- |+ "t" Truncate
+--- |+ "d" Direct
+--- |+ "l" No follow
+--- |+ "s" Stat
+
+local io = {};
+
+io.stdin = fs.stdin:to_text();
+io.stdout = fs.stdout:to_text();
+io.stderr = fs.stderr:to_text();
+
+--- @param path string
+--- @param mode? openmode
+--- @return std.strtxt?
+--- @return string? err
+function io.open(path, mode)
+	--- @type tal.io.open_flags
+	local flags;
+	mode = mode or "r";
+
+	if mode:find "r" then
+		if mode:find "+" then
+			flags = "rw";
+		else
+			flags = "r";
+		end
+	elseif mode:find "w" then
+		if mode:find "+" then
+			flags = "rwct";
+		else
+			flags = "wct";
+		end
+	elseif mode:find "a" then
+		if mode:find "+" then
+			flags = "crwa";
+		else
+			flags = "cwa";
+		end
+	else
+		sig.error("mode", "invalid mode specified");
+	end
+
+	local ok, res = pcall(fs.open, path, flags, "777");
+	if not ok then return nil, res --[[@as string]] end
+	return (res:to_text());
+end
+
+--- @param prog string
+---@param mode? string
+function io.popen(prog, mode)
+	mode = mode or "r";
+	local r = mode:find "r" and true or false;
+	local w = mode:find "w" and true or false;
+	local p, err;
+
+	if jit.os == "Windows" then
+		p, err = proc.new { argv = { "cmd", "/C", prog }, stdout = r, stdin = w, path = true, windowssucks = true };
+		if not p then return nil, err end
+	else
+		p, err = proc.new { argv = { "sh", "-c", prog }, stdout = r, stdin = w, path = true };
+		if not p then return nil, err end
+	end
+
+	return p:to_stream():to_text();
+end
+
+--- @param fmt tal.io.readmode
+function io.read(fmt)
+	return io.stdin:read(fmt);
+end
+function io.write(...)
+	return io.stdout:write(...);
+end
+function io.flush()
+	pcall(io.stdout.flush, io.stdout);
+	pcall(io.stderr.flush, io.stderr);
+	return true;
+end
+--- @param file? std.strtxt
+function io.close(file)
+	if file then
+		file:close();
+	else
+		io.stdin:close();
+		io.stdout:close();
+		io.stderr:close();
+	end
+end
+
+--- @param filename? string
+--- @param fmt tal.io.readmode
+function io.lines(filename, fmt)
+	if filename then
+		return assert(io.open(filename, "r")):lines(fmt, true);
+	else
+		return io.stdin:lines(fmt);
+	end
+end
+
+return io;

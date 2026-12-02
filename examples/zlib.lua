@@ -1,6 +1,6 @@
-local zlib = require "std.proto.zlib";
-local mem  = require "std.str.mem";
-local fs   = require "std.os.fs"
+local zlib = require "tal.proto.zlib";
+local mem  = require "tal.str.mem";
+local fs   = require "tal.fs.init"
 
 local function compress(data, level)
 	local dst = mem.new();

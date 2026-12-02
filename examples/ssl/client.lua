@@ -1,10 +1,10 @@
-local argp = require "std.argp";
-local loop = require "std.loop";
-local json = require "std.fmt.json";
-local net = require "std.os.net";
-local signal = require "std.os.signal";
-local ssl = require "std.proto.ssl";
-local pipe = require "std.sync.pipe";
+local argp = require "tal.argp";
+local loop = require "tal.loop";
+local json = require "tal.fmt.json";
+local net = require "tal.os.net";
+local signal = require "tal.os.signal";
+local ssl = require "tal.proto.ssl";
+local pipe = require "tal.sync.pipe";
 
 local utils = require "examples.ssl.utils";
 

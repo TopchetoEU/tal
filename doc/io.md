@@ -21,7 +21,7 @@ In the future, a more sensible, string-based API will be added, but for now, if 
 
 ## Networking
 
-A module, named `std.io.net` contains all functions, relating to raw networking:
+A module, named `tal.io.net` contains all functions, relating to raw networking:
 
 - `net.connect` - opens a client TCP/UDP connection to a given port
 - `net.bind` - opens a server on a given port, returns a server
