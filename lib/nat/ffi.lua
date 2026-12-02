@@ -1,10 +1,6 @@
 --- @class ffilib
 local ffi = require "ffi";
 local pkgpath = require "std.package.path";
-local path = require "std.path";
-local table = require "std.basic.table";
-local debug = require "std.basic.debug";
-local objects = require "nat.utils.objects";
 local path_err = require "std.package.path_err";
 local errors = require "std.errors";
 local jit = require "jit";
@@ -16,12 +12,6 @@ local ffi_load = ffi.load;
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function ffi.load(name, glob)
-	if ffi.static then
-		for i = 1, #ffi.static do
-			if ffi.static[i] == name then return ffi.C end
-		end
-	end
-
 	local ok, res, namespace = pcall(pkgpath.search, name, ffi.path, nil, nil, ffi.roots, function (path)
 		local ok, res = pcall(ffi_load, path, glob);
 		if not ok then return error(res --[[@as string]]) end
