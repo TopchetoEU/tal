@@ -54,8 +54,6 @@ local str_escape_codes = {
 local function stringify_int(obj, n, codes, passed, hit, max_line)
 	local kind = type(obj);
 
-	local color = 1;
-
 	if kind == "table" then
 		local prefix = "";
 		local prefix_n = 0;
