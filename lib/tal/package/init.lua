@@ -184,14 +184,8 @@ function package.fixpath(old_path, dst_roots)
 	end
 
 	for i = #new_roots, 1, -1 do
-		print("NEW ROOT", new_roots[i]);
 		table.insert(dst_roots, 1, new_roots[i]);
 	end
-
-	for i = 1, #rem do
-		print("NEW REM", rem[i]);
-	end
-
 
 	return package.overridepath(table.concat(rem, ";")), dst_roots;
 end

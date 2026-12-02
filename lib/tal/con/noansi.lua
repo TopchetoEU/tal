@@ -1,19 +1,6 @@
-local ffi = require "nat.ffi";
-local str = require "tal.str";
-
 --- @type tal.con.colors
 local ansi = {};
 
-local colors = {
-	black = 0,
-	red = 1,
-	green = 2,
-	yellow = 3,
-	blue = 4,
-	magenta = 5,
-	cyan = 6,
-	white = 7,
-};
 
 --- @param cmd string
 --- @param ... integer | string
