@@ -1,3 +1,5 @@
+--- @diagnostic disable: deprecated
+
 --- @param env _G
 local function mkenv(env)
 	local res = {
@@ -60,6 +62,7 @@ local function mkenv(env)
 			stdout = env.io.stdout,
 			stderr = env.io.stderr,
 			open = env.io.open,
+			--- @diagnostic disable-next-line: undefined-field
 			setvbuf = env.io.setvbuf,
 		},
 		math = {
