@@ -1,4 +1,4 @@
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local errors = require "tal.errors";
 local debug = require "tal.debug.init";
 local traced_err = require "tal.errors.traced_err";
@@ -93,14 +93,14 @@ local function task_next()
 	if #sleeps > 0 then timeout = sleeps[#sleeps].time end
 
 	if timeout or next(cancels) then
-		return process_handle(impl:next(timeout));
+		return process_handle(backend:next(timeout));
 	end
 
 	return false;
 end
 --- @return boolean, ...
 function run_loop()
-	local now = impl:time "mono";
+	local now = backend:time "mono";
 
 	if has_non_daemons() then
 		while #sleeps > 0 and sleeps[#sleeps].time <= now do

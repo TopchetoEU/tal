@@ -1,4 +1,4 @@
-local debug = require "tal.debug.init";
+local debug = require "tal.debug";
 local errors = require "tal.errors";
 local ansi = require "tal.con.ansi";
 local no_ansi = require "tal.con.noansi";

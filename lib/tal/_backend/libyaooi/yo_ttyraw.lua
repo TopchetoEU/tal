@@ -5,7 +5,7 @@ local libyaooi = require "nat.libyaooi";
 --- @field fd nat.libyaooi.tty_raw
 local yo_ttyraw = {};
 yo_ttyraw.__index = yo_ttyraw;
-yo_ttyraw.__metatable = "impl.libyaooi.ttyraw";
+yo_ttyraw.__metatable = "tal._backend.libyaooi.ttyraw";
 
 function yo_ttyraw:close()
 	if self.closed then return end

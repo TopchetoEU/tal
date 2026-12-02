@@ -1,6 +1,6 @@
 local loop = require "tal.loop";
 local path = require "tal.path";
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local collected = require "tal.table.collected";
 local str = require "tal.str";
 local impl_str = require "tal.fs.str";
@@ -139,7 +139,7 @@ function proc.new(opts)
 		end
 	end
 
-	local res, stdin, stdout, stderr = loop.await(impl:spawn(coroutine.running(), opts.argv, opts.env, opts.cwd, opts.stdin, opts.stdout, opts.stderr, opts.windowssucks));
+	local res, stdin, stdout, stderr = loop.await(backend:spawn(coroutine.running(), opts.argv, opts.env, opts.cwd, opts.stdin, opts.stdout, opts.stderr, opts.windowssucks));
 
 	local self = collected(setmetatable({
 		_fd = res,

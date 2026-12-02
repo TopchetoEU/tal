@@ -3,7 +3,7 @@
 --- @field closed boolean
 local yo_iterenv = {};
 yo_iterenv.__index = yo_iterenv;
-yo_iterenv.__metatable = "impl.libyaooi.iterenv";
+yo_iterenv.__metatable = "tal._backend.libyaooi.iterenv";
 
 function yo_iterenv:next()
 	if self.closed then return nil end

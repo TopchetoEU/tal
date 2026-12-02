@@ -1,18 +1,18 @@
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local sig = require "tal.sig";
 local env = {};
 
 --- @param key string
 function env.get(key)
 	sig.str(key, "key");
-	return impl:env_get(key)
+	return backend:env_get(key)
 end
 --- @param key string
 --- @param val string
 function env.set(key, val)
 	sig.str(key, "key");
 	sig.str(val, "val");
-	return impl:env_set(key, val)
+	return backend:env_set(key, val)
 end
 --- @return fun(self: tal._backend.iterenv): string?, string?
 --- @return tal._backend.iterenv
@@ -27,7 +27,7 @@ function env.iter()
 		else
 			return res;
 		end
-	end, impl:iterenv();
+	end, backend:iterenv();
 end
 
 --- A map-like representation of the environment

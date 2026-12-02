@@ -1,7 +1,7 @@
 local time = require "tal.os.time";
 local env = require "tal.os.env";
 local proc = require "tal.os.proc";
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local loop = require "tal.loop";
 local jit = require "jit";
 
@@ -36,7 +36,7 @@ function os.time(arg)
 end
 --- @param path string
 function os.remove(path)
-	loop.await(impl:remove(coroutine.running(), path));
+	loop.await(backend:remove(coroutine.running(), path));
 	return true;
 end
 

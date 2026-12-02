@@ -7,7 +7,7 @@ local errors = require "tal.errors";
 --- @field _closed boolean
 local str_impl = setmetatable({}, str);
 str_impl.__index = str_impl;
-str_impl.__metatable = "tal.os.fs.impl.str";
+str_impl.__metatable = "tal.fs.str";
 
 function str_impl:_read(ptr, n)
 	if self._closed then error(errors.closed) end

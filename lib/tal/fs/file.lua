@@ -7,7 +7,7 @@ local loop = require "tal.loop";
 --- @field _ptr integer
 local file_impl = setmetatable({}, str);
 file_impl.__index = file_impl;
-file_impl.__metatable = "tal.os.fs.impl.file";
+file_impl.__metatable = "tal.fs.file";
 
 function file_impl:_read(ptr, n)
 	if not self._seek then
@@ -49,7 +49,7 @@ end
 --- @class tal.fs.file
 local file_seek_impl = setmetatable({}, file_impl);
 file_seek_impl.__index = file_seek_impl;
-file_seek_impl.__metatable = "tal.os.fs.impl.file";
+file_seek_impl.__metatable = "tal.fs.file";
 
 function file_seek_impl:_seek(whence, offset)
 	whence = whence or "cur";

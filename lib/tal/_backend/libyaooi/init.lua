@@ -9,11 +9,13 @@ local yo_proc = require "tal._backend.libyaooi.yo_proc";
 local yo_server = require "tal._backend.libyaooi.yo_server";
 local yo_ttyraw = require "tal._backend.libyaooi.yo_ttyraw";
 
---- @class tal._backend.libyaooi.impl: tal._backend
+if not libyaooi.has_lib then return true end
+
+--- @class tal._backend.libyaooi: tal._backend
 --- @field queue nat.libyaooi.queue
 local yo_impl = {};
 yo_impl.__index = yo_impl;
-yo_impl.__metatable = "impl.libyaooi.impl";
+yo_impl.__metatable = "tal._backend.libyaooi";
 
 local sig_table = {
 	[0] = "INT",
@@ -149,7 +151,7 @@ function yo_impl:next(timeout)
 end
 
 function yo_impl:ttyraw(fd)
-	local fd = is(fd, "impl.libyaooi.fd");
+	local fd = is(fd, "tal._backend.libyaooi.fd");
 	assert(fd, "fd must be from libyaooi");
 
 	return yo_ttyraw(self.queue, fd.fd);

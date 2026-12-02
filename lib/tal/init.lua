@@ -26,6 +26,8 @@ local function mkenv(env)
 
 			lower = env.string.lower,
 			upper = env.string.upper,
+
+			dump = env.string.dump,
 		},
 		debug = {
 			getinfo = env.debug.getinfo,
@@ -140,8 +142,9 @@ end
 
 --- Creates a TAL global table
 --- @param tal_root? string The directory that contains the tal modules
+--- @param backend tal._backend
 --- @return table
-return function (tal_root)
+return function (tal_root, backend)
 	local old_path = package.path;
 	local old_package = package;
 
@@ -165,6 +168,7 @@ return function (tal_root)
 	package.cpath = package.fixpath(package.cpath, package.croots);
 	package.path = package.fixpath(old_path, package.roots);
 	package.bpath = package.path:gsub("%.lua", ".ljc");
+	package.loaded["tal._backend"] = backend;
 
 	if tal_root then
 		table.insert(package.roots, tal_root);
@@ -179,7 +183,7 @@ return function (tal_root)
 
 	-- 5. now that we have ffi, we can fix the root path to an absolute path
 	if tal_root then
-		local cwd = require "tal._backend.init":getpath "cwd";
+		local cwd = require "tal._backend":getpath "cwd";
 		tal_root = require "tal.path".cwd(cwd, tal_root);
 
 		package.roots[#package.roots] = tal_root;

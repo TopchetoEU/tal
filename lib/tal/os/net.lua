@@ -1,4 +1,4 @@
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local loop = require "tal.loop";
 local str = require "tal.fs.str";
 local collected = require "tal.table.collected";
@@ -42,7 +42,7 @@ server.__gc = server.close;
 --- @param max_n? integer = 32
 --- @return tal.os.net.server
 function net.bind(addr, port, protocol, max_n)
-	local f = loop.await(impl:bind(coroutine.running(), addr, port, protocol or "tcp", max_n or 32));
+	local f = loop.await(backend:bind(coroutine.running(), addr, port, protocol or "tcp", max_n or 32));
 	return collected(setmetatable({ _fd = f, _mngd = true }, server));
 end
 --- @param addr string
@@ -50,7 +50,7 @@ end
 --- @param protocol? "tcp" | "udp" = "tcp"
 --- @return tal.str
 function net.connect(addr, port, protocol)
-	local f = loop.await(impl:connect(coroutine.running(), addr, port, protocol or "tcp"));
+	local f = loop.await(backend:connect(coroutine.running(), addr, port, protocol or "tcp"));
 	return str.new(f);
 end
 --- @param name string
@@ -77,7 +77,7 @@ end
 --- @param flags tal.os.net.addrinfo_flags
 --- @return string[]
 function net.getaddrinfo(name, flags)
-	return loop.await(impl:getaddrinfo(coroutine.running(), name, flags));
+	return loop.await(backend:getaddrinfo(coroutine.running(), name, flags));
 end
 
 return net;

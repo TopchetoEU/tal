@@ -8,7 +8,7 @@ local yo_fd = require "tal._backend.libyaooi.yo_fd";
 --- @field closed boolean
 local yo_server = {};
 yo_server.__index = yo_server;
-yo_server.__metatable = "impl.libyaooi.server";
+yo_server.__metatable = "tal._backend.libyaooi.server";
 
 function yo_server:next(udata)
 	if self.closed then return nil, false, "closed" end

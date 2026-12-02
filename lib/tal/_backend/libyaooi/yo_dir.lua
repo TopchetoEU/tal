@@ -6,7 +6,7 @@ local libyaooi = require "nat.libyaooi";
 --- @field fd nat.libyaooi.dir
 local yo_dir = {};
 yo_dir.__index = yo_dir;
-yo_dir.__metatable = "impl.libyaooi.dir";
+yo_dir.__metatable = "tal._backend.libyaooi.dir";
 
 function yo_dir:next(udata)
 	if self.closed then return nil, false, "closed" end

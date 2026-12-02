@@ -7,7 +7,7 @@ local libyaooi = require "nat.libyaooi";
 --- @field closed boolean
 local yo_fd = {};
 yo_fd.__index = yo_fd;
-yo_fd.__metatable = "impl.libyaooi.fd";
+yo_fd.__metatable = "tal._backend.libyaooi.fd";
 
 function yo_fd:pread(udata, offset, buff, n)
 	n = sig.optnum(n, "n");

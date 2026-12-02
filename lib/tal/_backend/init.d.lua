@@ -84,67 +84,67 @@ function ttyraw:close() end
 --- @field stdin tal._backend.fd
 --- @field stdout tal._backend.fd
 --- @field stderr tal._backend.fd
-local impl = {};
+local _backend = {};
 
 --- Converts an OS fd to a stream
 --- @param fd integer | ffi.cdata*
 --- @param owned boolean
 --- @return tal._backend.fd file
-function impl:openfd(fd, owned) end
+function _backend:openfd(fd, owned) end
 
 --- @param path string
 --- @param flags tal.io.open_flags
 --- @param mode integer
 --- @return fun()? cancel
 --- @return tal._backend.fd file
-function impl:open(udata, path, flags, mode) end
+function _backend:open(udata, path, flags, mode) end
 --- @param path string
 --- @param mode integer
 --- @return fun()? cancel
 --- @return true ok
-function impl:mkdir(udata, path, mode) end
+function _backend:mkdir(udata, path, mode) end
 --- @param path string
 --- @return fun()? cancel
 --- @return tal._backend.dir dir
-function impl:opendir(udata, path) end
+function _backend:opendir(udata, path) end
 
 --- @param src string
 --- @param dst string
 --- @return fun()? cancel
 --- @return true ok
-function impl:symlink(udata, src, dst) end
+function _backend:symlink(udata, src, dst) end
 --- @param src string
 --- @param dst string
 --- @return fun()? cancel
 --- @return true ok
-function impl:hardlink(udata, src, dst) end
+function _backend:hardlink(udata, src, dst) end
 --- @param path string
 --- @return fun()? cancel
 --- @return string res
-function impl:readlink(udata, path) end
+function _backend:readlink(udata, path) end
 --- @param path string
 --- @return fun()? cancel
 --- @return true ok
-function impl:remove(udata, path) end
+function _backend:remove(udata, path) end
 
 --- @param addr string
 --- @param port integer
 --- @param protocol "tcp" | "udp"
 --- @return fun()? cancel
 --- @return tal._backend.fd client
-function impl:connect(udata, addr, port, protocol) end
+function _backend:connect(udata, addr, port, protocol) end
 --- @param addr string
 --- @param port integer
 --- @param protocol "tcp" | "udp"
 --- @param max_n integer
 --- @return fun()? cancel
 --- @return tal._backend.server server
-function impl:bind(udata, addr, port, protocol, max_n) end
+function _backend:bind(udata, addr, port, protocol, max_n) end
 --- @param name string
 --- @param flags tal.os.net.addrinfo_flags
 --- @return fun()? cancel
 --- @return string[] addrs
-function impl:getaddrinfo(udata, name, flags) end
+function _backend:getaddrinfo(udata, name, flags) end
 
 --- @param argv string[]
 --- @param env { [string]: string, [integer]: { [1]: string, [2]: string } }
@@ -154,38 +154,38 @@ function impl:getaddrinfo(udata, name, flags) end
 --- @param stderr? boolean
 --- @return fun()? cancel
 --- @return { proc: tal._backend.process, stdin?: tal._backend.fd, stdout?: tal._backend.fd, stder?: tal._backend.fd }
-function impl:spawn(udata, argv, env, cwd, stdin, stdout, stderr) end
+function _backend:spawn(udata, argv, env, cwd, stdin, stdout, stderr) end
 
 --- @param signal tal.signal
 --- @return true
-function impl:sig_on(signal) end
+function _backend:sig_on(signal) end
 --- @param signal tal.signal
 --- @return true
-function impl:sig_off(signal) end
+function _backend:sig_off(signal) end
 --- @return fun()? cancel
 --- @return tal.signal
-function impl:sig_wait(udata) end
+function _backend:sig_wait(udata) end
 
 --- @param kind "real" | "mono" | "cpu"
 --- @return number
-function impl:time(kind) end
+function _backend:time(kind) end
 
 --- @param type "home" | "config" | "data" | "cache" | "runtime" | "cwd"
 --- @return string
-function impl:getpath(type) end
+function _backend:getpath(type) end
 --- @param name string
 --- @return string
-function impl:env_get(name) end
+function _backend:env_get(name) end
 --- @param name string
 --- @param val string
 --- @return true
-function impl:env_set(name, val) end
+function _backend:env_set(name, val) end
 --- @return tal._backend.iterenv
-function impl:iterenv() end
+function _backend:iterenv() end
 
 --- @param fd tal._backend.fd
 --- @return tal._backend.ttyraw
-function impl:ttyraw(fd) end
+function _backend:ttyraw(fd) end
 
 --- Returns a callback + arguments to be called if successful
 --- Returns nil
@@ -194,6 +194,6 @@ function impl:ttyraw(fd) end
 --- @return any udata
 --- @return boolean ok
 --- @return ...
-function impl:next(timeout) end
+function _backend:next(timeout) end
 
-return impl;
+return _backend;

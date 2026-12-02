@@ -6,7 +6,7 @@ local libyaooi = require "nat.libyaooi";
 --- @field closed boolean
 local yo_proc = {};
 yo_proc.__index = yo_proc;
-yo_proc.__metatable = "impl.libyaooi.proc";
+yo_proc.__metatable = "tal._backend.libyaooi.proc";
 
 function yo_proc:wait(udata)
 	if self.closed then return nil, false, "closed" end

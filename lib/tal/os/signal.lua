@@ -1,4 +1,4 @@
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 local loop = require "tal.loop";
 local pipe = require "tal.sync.pipe";
 
@@ -22,7 +22,7 @@ local listeners = {};
 
 loop.fork(function ()
 	while true do
-		local sig = loop.await(impl:sig_wait((coroutine.running())));
+		local sig = loop.await(backend:sig_wait((coroutine.running())));
 
 		for i = 1, #listeners[sig] do
 			listeners[sig][i]:write(sig);
@@ -37,7 +37,7 @@ end)
 function signal.on(sig, cond)
 	if not listeners[sig] then
 		listeners[sig] = {};
-		impl:sig_on(sig);
+		backend:sig_on(sig);
 	end
 
 	table.insert(listeners[sig], cond);
@@ -55,7 +55,7 @@ function signal.off(sig, cond)
 
 	if #listeners[sig] == 0 then
 		listeners[sig] = nil;
-		impl:sig_off(sig);
+		backend:sig_off(sig);
 	end
 end
 

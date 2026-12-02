@@ -7,7 +7,7 @@ local errors = require "tal.errors";
 --- @field closed boolean
 local dir = {};
 dir.__index = dir;
-dir.__metatable = "tal.os.fs.dir";
+dir.__metatable = "tal.fs.dir";
 
 --- @return string?
 function dir:read()
@@ -28,7 +28,7 @@ function dir:iter()
 			end
 		end
 
-		return res;
+		return res --[[@as string]];
 	end, self;
 end
 function dir:close()

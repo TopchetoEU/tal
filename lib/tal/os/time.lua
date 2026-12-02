@@ -1,20 +1,20 @@
 local loop = require "tal.loop";
-local impl = require "tal._backend.init";
+local backend = require "tal._backend";
 
 local time = {};
 
 --- @param kind? "mono" | "real" | "cpu" = "mono"
 function time.time(kind)
-	return impl:time(kind or "mono");
+	return backend:time(kind or "mono");
 end
 
 --- @deprecated use time.time "real"
 function time.now()
-	return impl:time "real";
+	return time.time "real";
 end
 --- @deprecated use time.time "mono"
 function time.monotime()
-	return impl:time "mono";
+	return time.time "mono";
 end
 
 --- @param timestamp number
