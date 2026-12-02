@@ -61,6 +61,21 @@ function package.searchpreload(name)
 	end
 end
 --- @param name string
+function package.searchbc(name)
+	local file, f = package.searchpath(name, package.bpath, nil, nil, package.roots, function (p)
+		local res, err = package.openfunc(p);
+		if not res then error(err .. ", open " .. p, 0) end
+		return res;
+	end);
+
+	local src = f:read "a";
+	f:close();
+
+	local res, err = package.loadfunc(src, "@" .. file, "b", package.env);
+	if not res then return err end
+	return res, file;
+end
+--- @param name string
 function package.searchlua(name)
 	local file, f = package.searchpath(name, package.path, nil, nil, package.roots, function (p)
 		local res, err = package.openfunc(p);
@@ -154,7 +169,7 @@ end
 package.croots[#package.croots + 1] = ".";
 
 --- @type (fun(name: string): function | string, any?)[]
-package.loaders = { package.searchpreload, package.searchlua, package.searchc };
+package.loaders = { package.searchpreload, package.searchbc, package.searchlua, package.searchc };
 package.searchers = package.loaders;
 
 if jit.os == "Windows" then
