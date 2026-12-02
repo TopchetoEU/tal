@@ -178,6 +178,8 @@ return function (tal_root, backend)
 	end
 
 	package.env = env;
+
+	package.loadfunc = require "tal.compiler.load";
 	package.pcallfunc = require "tal.errors".spcall;
 	require "tal.package.path".rep = require "tal.path".sep;
 
@@ -192,9 +194,6 @@ return function (tal_root, backend)
 		package.roots[#package.roots] = tal_root;
 		ffi.roots[#ffi.roots + 1] = tal_root;
 	end
-
-	-- 6. load the compiler
-	package.loadfunc = require "tal.compiler.load";
 
 	-- 7. load our io's open func
 	package.openfunc = require "tal.io".open;
