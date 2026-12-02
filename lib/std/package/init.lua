@@ -1,33 +1,56 @@
 --- @diagnostic disable: duplicate-set-field
 
-local load = require "std.compiler.load";
-local pkgpath = require "std.package.path";
-local table = require "std.basic.table";
-local path_err = require "std.package.path_err";
-local debug = require "std.basic.debug";
-local error = error;
+local pkg_path = require "std.package.path";
+local pkg_path_err = require "std.package.path_err";
 
 --- @class packagelib
 local package = {
 	path = package.path,
+	bpath = package.bpath or "",
 	cpath = package.cpath,
 	loaded = package.loaded,
 	weakloaded = setmetatable({}, { __index = package.loaded, __mode = "v" }),
 	preload = package.preload,
-	pathsep = pkgpath.sep,
-	pathrep = pkgpath.rep,
 
-	overridepath = pkgpath.override,
-	searchpath = pkgpath.search,
-
-	--- @type array<string>
-	roots = table.mk {},
-	--- @type array<string>
-	croots = table.mk {},
+	--- @type string[]
+	roots = {},
+	--- @type string[]
+	croots = {},
 	env = getfenv(0),
 
 	strongtag = require "std.package.strongtag",
 };
+
+--- The lua default is here, should be replaced by our IO after the bootstrap
+--- @type fun(path: string): (file*?, string?)
+package.openfunc = io.open;
+--- The lua default is here, should be replaced by our compiler after the bootstrap
+--- @type fun(src: string, name: string, mode: string, env: any): function?, string?
+package.loadfunc = load;
+--- The lua default is here, should be replaced by spcall after the bootstrap
+--- @type fun(f: function, ...): boolean, ...
+package.pcallfunc = pcall;
+
+--- Like lua's searchpath algorithm, but extended to replace @ with a list of roots
+--- (useful for a more ergonomic path specification API)
+--- @generic T
+--- @param name string
+--- @param p string
+--- @param sep? string
+--- @param rep? string
+--- @param roots? string[]
+--- @param func? fun(p: string): T
+--- @return string filename
+--- @return T data
+--- @overload fun(name: string, p: string, sep?: string, rep?: string, roots?: string[]): string
+function package.searchpath(name, p, sep, rep, roots, func)
+	return pkg_path.search(name, p, sep, rep, roots, func or function (path)
+		assert(package.openfunc(path)):close();
+		return path;
+	end);
+end
+
+package.overridepath = pkg_path.override;
 
 --- @param name string
 function package.searchpreload(name)
@@ -40,15 +63,15 @@ end
 --- @param name string
 function package.searchlua(name)
 	local file, f = package.searchpath(name, package.path, nil, nil, package.roots, function (p)
-		local res, err = io.open(p, "r");
-		if not res then error(err .. ", open " .. p) end
+		local res, err = package.openfunc(p);
+		if not res then error(err .. ", open " .. p, 0) end
 		return res;
 	end);
 
 	local src = f:read "a";
 	f:close();
 
-	local res, err = load(src, "@" .. file, "t", package.env);
+	local res, err = package.loadfunc(src, "@" .. file, "t", package.env);
 	if not res then return err end
 	return res, file;
 end
@@ -70,8 +93,8 @@ function package.search(name)
 	local errs = {};
 
 	for i = 1, #package.loaders do
-		local ok, res, data = pcall(package.loaders[i], name);
-		if ok and data ~= nil then
+		local ok, res, data = package.pcallfunc(package.loaders[i], name);
+		if ok then
 			if data ~= nil then
 				return res --[[@as function]], data;
 			elseif res then
@@ -82,7 +105,7 @@ function package.search(name)
 		table.insert(errs, res);
 	end
 
-	error(path_err.new(name, "package", errs));
+	error(pkg_path_err.new(name, "package", errs));
 end
 --- @param name string
 --- @return any package
@@ -110,18 +133,25 @@ function package.require(name)
 	return res, data;
 end
 
-package.roots:insertall(debug.getregistry()._LUA_ROOTS or {});
+--- @param old_path string
+function package.setup_paths(old_path)
+	old_path = old_path
+		:gsub("%.[\\/]%?%.lua;?", "")
+		:gsub("%.[\\/]init[\\/]%?%.lua;?", "");
+
+	package.path = package.overridepath(old_path, ";;@" .. pkg_path.rep .. "?.lua;@" .. pkg_path.rep .. "?" .. pkg_path.rep .. "init.lua");
+	package.bpath = package.overridepath(old_path:gsub("%.lua", ".ljc"), ";;@" .. pkg_path.rep .. "?.ljc;@" .. pkg_path.rep .. "?" .. pkg_path.rep .. "init.ljc");
+end
+
 for part in (os.getenv "LUA_ROOTS" or ""):gmatch "[^;]+" do
-	package.roots:insert(part);
+	package.roots[#package.roots + 1] = part;
 end
+package.roots[#package.roots + 1] = ".";
 
-package.croots:insertall(debug.getregistry()._C_ROOTS or {});
 for part in (os.getenv "LUA_CROOTS" or ""):gmatch "[^;]+" do
-	package.croots:insert(part);
+	package.croots[#package.croots + 1] = part;
 end
-
-package.roots:insert(".");
-package.croots:insert(".");
+package.croots[#package.croots + 1] = ".";
 
 --- @type (fun(name: string): function | string, any?)[]
 package.loaders = { package.searchpreload, package.searchlua, package.searchc };
@@ -134,10 +164,4 @@ else
 	package.cpath = package.overridepath(package.cpath, ";;@/lib?.so");
 end
 
-local errors = package.require "std.errors";
-error = errors.throw;
-
-debug.blacklist[package.require] = true;
-debug.blacklist[package.load] = true;
-debug.blacklist[package.search] = true;
 return package;

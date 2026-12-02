@@ -1,18 +1,22 @@
 _TAL = "0.5.4-beta";
+
 _G._ENV = _G;
 
 -- First, we import package to load all further packages using our require functions
 package = require "std.package";
-package.env = _G;
 require = package.require;
+require_alt = package.require;
+
+local printing = require "std.con.printing";
+
+print = printing.print;
+pprint = printing.pprint;
+eprint = printing.eprint;
 
 -- Then, we import our ffi, to add our custom load function (without it, everything breaks)
 require "nat.ffi";
 
-local printing = require "std.con.printing";
-local errs = require "std.errors";
-
-errors = errs;
+errors = require "std.errors";
 load = require "std.compiler.load";
 is = require "std.basic.is";
 
@@ -20,20 +24,14 @@ newproxy = newproxy;
 getfenv = getfenv;
 setfenv = setfenv;
 
-print = printing.print;
-pprint = printing.pprint;
-eprint = printing.eprint;
-
 exit = os.exit;
-require = package.require;
 --- Use this when untying recursive loops
 --- Helps out mklua
-require_alt = package.require;
 unpack = table.unpack;
 
-assert = errs.assert;
-error = errs.throw;
-throw = errs.throw;
+assert = errors.assert;
+error = errors.throw;
+throw = errors.throw;
 
 spcall = errors.spcall;
 sxpcall = errors.sxpcall;
@@ -67,7 +65,7 @@ function loadstring(str, mode, env)
 	return load(str, str, mode, env);
 end
 function dofile(filename, mode, env)
-	return errs.assert(loadfile(filename, mode, env))();
+	return errors.assert(loadfile(filename, mode, env))();
 end
 
 return _G;

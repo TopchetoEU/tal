@@ -7,9 +7,10 @@ local debug = require "std.basic.debug";
 local objects = require "nat.utils.objects";
 local path_err = require "std.package.path_err";
 local errors = require "std.errors";
+local jit = require "jit";
 
---- @class debug.registry
-local reg = debug.registry;
+local strings = {};
+local strings_i = 1;
 
 local ffi_load = ffi.load;
 
@@ -46,64 +47,57 @@ end
 --- @return ffi.cdata*, integer
 function ffi.toptr(str)
 	local ptr = ffi.cast("char*", str);
-	local str_key = objects.add { str };
-	ffi.gc(ptr, function ()
-		objects.del(str_key);
-	end)
+	local str_key = strings_i;
+	strings_i = strings_i + 1;
+	strings[str_key] = str;
+	ffi.gc(ptr, function () strings[str_key] = nil end)
 	return ptr, #str;
 end
 
 if jit.os == "Windows" then
 	ffi.path = pkgpath.override(
-		reg._FFI_PATH,
 		os.getenv "FFI_PATH",
-		path.join("@", "lib?.dll") .. ";" ..
-		path.join("@", "?.dll") .. ";" ..
-		path.join("@", "?") .. ";?;;"
+		"@" .. pkgpath.rep .. "lib?.dll;" ..
+		"@" .. pkgpath.rep .. "?.dll;" ..
+		"@" .. pkgpath.rep .. "?;" ..
+		"?;;"
 	);
 else
 	ffi.path = pkgpath.override(
-		reg._FFI_PATH,
 		os.getenv "FFI_PATH",
-		path.join("@", "lib?.so") .. ";" ..
-		path.join("@", "?.so") .. ";" ..
-		path.join("@", "?") .. ";?;;"
+		"@" .. pkgpath.rep .. "lib?.so;" ..
+		"@" .. pkgpath.rep .. "?.so;" ..
+		"@" .. pkgpath.rep .. "?;" ..
+		"?;;"
 	);
 end
 
 ffi.apath = pkgpath.override(
-	reg._FFI_APATH,
 	os.getenv "FFI_APATH",
-	path.join("@", "lib?.a") .. ";" ..
-	path.join("@", "?.a") .. ";;"
+	"@" .. pkgpath.rep .. "lib?.a;" ..
+	"@" .. pkgpath.rep .. "?.a;;"
 );
---- A list of all libraries that are statically-linked against the current executable
---- @type string[]
-ffi.static = table.mk(reg._FFI_STATIC or {});
 
---- @type array<string>
-ffi.roots = table.mk(reg._FFI_ROOTS or {});
+ffi.roots = {};
 for part in (os.getenv "FFI_ROOTS" or ""):gmatch "[^;]+" do
-	ffi.roots:insert(part);
+	ffi.roots[#ffi.roots + 1] = part;
 end
+ffi.roots[#ffi.roots + 1] = ".";
 
-if jit.os == "Windows" then
-	if not ffi.roots:find "C:\\Windows\\System32" then
-		ffi.roots:insert "C:\\Windows\\System32";
-	end
-else
-	if not ffi.roots:find "/lib" then
-		ffi.roots:insert "/lib";
-	end
-	if not ffi.roots:find "/usr/lib" then
-		ffi.roots:insert "/usr/lib";
-	end
-	if not ffi.roots:find "/usr/local/lib" then
-		ffi.roots:insert "/usr/local/lib";
-	end
-end
-
-reg._FFI_STATIC = ffi.static;
-reg._FFI_ROOTS = ffi.roots;
+-- if jit.os == "Windows" then
+-- 	if not ffi.roots:find "C:\\Windows\\System32" then
+-- 		ffi.roots:insert "C:\\Windows\\System32";
+-- 	end
+-- else
+-- 	if not ffi.roots:find "/lib" then
+-- 		ffi.roots:insert "/lib";
+-- 	end
+-- 	if not ffi.roots:find "/usr/lib" then
+-- 		ffi.roots:insert "/usr/lib";
+-- 	end
+-- 	if not ffi.roots:find "/usr/local/lib" then
+-- 		ffi.roots:insert "/usr/local/lib";
+-- 	end
+-- end
 
 return ffi;

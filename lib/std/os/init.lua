@@ -3,6 +3,7 @@ local env = require "std.os.env";
 local proc = require "std.os.proc";
 local impl = require "impl";
 local loop = require "std.loop";
+local jit = require "jit";
 
 -- VERY bad way of gauging this, this will stay until libev v0.3
 local old_time = os.time;

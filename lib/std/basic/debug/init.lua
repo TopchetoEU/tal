@@ -2,10 +2,12 @@
 
 local mapping = require "std.basic.debug.mapping";
 local buffer = require "string.buffer";
+local package = require "std.package";
 local sig = require "std.sig";
 
 local old_getinfo = debug.getinfo;
 local old_sethook = debug.sethook;
+local old_traceback = debug.traceback;
 
 --- @class debuginfo
 --- @field currentcol integer?
@@ -33,6 +35,8 @@ local debug = {
 
 	upvalueid = debug.upvalueid,
 	upvaluejoin = debug.upvaluejoin,
+
+	old_traceback = old_traceback,
 };
 
 --- @class debug.registry
@@ -41,6 +45,9 @@ debug.blacklist = {
 	[pcall] = true,
 	[xpcall] = true,
 	[error] = true,
+	[package.require] = true,
+	[package.loadfunc] = true,
+	[package.search] = true,
 };
 
 --- @return thread?, ...

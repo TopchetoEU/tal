@@ -1,3 +1,4 @@
+local jit = require "jit";
 local path;
 
 if jit.os == "Windows" then

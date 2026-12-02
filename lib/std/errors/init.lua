@@ -17,11 +17,7 @@ end
 function errors.fmt(f, ...)
 	return tag.new(f:format(...));
 end
-function errors.aggr(errs)
-	if #errs == nil then return "empty aggregate" end
-	if #errs == 1 then return errs[1] end
-	return aggr.new(errs);
-end
+errors.aggr = aggr.new;
 
 --- @param err any
 --- @param full boolean?

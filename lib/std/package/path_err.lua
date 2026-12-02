@@ -1,5 +1,3 @@
-local errors = require "std.errors";
-
 --- @class std.err: errbox
 --- @field children any[]
 --- @field name string
@@ -29,7 +27,7 @@ end
 --- @param kind string
 --- @param errs any[]
 function path_err.new(name, kind, errs)
-	return setmetatable({ name = name, kind = kind, children = errors.flatten(errs) }, path_err);
+	return setmetatable({ name = name, kind = kind, children = errs }, path_err);
 end
 
 return path_err;

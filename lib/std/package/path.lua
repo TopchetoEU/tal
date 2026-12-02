@@ -1,11 +1,8 @@
-local fs --[[= require "std.os.fs"]];
-local errors = require "std.errors";
-local error = errors.throw;
-local require_alt = require;
+local aggr_err = require "std.errors.aggr_err";
 
 local path = {
 	sep = ".",
-	rep = require "std.path".sep,
+	rep = "/",
 };
 
 local function override_one(old, override)
@@ -57,19 +54,10 @@ end
 --- @param sep? string
 --- @param rep? string
 --- @param roots? string[]
---- @param func? fun(p: string): T
+--- @param func fun(p: string): T
 --- @return string filename
 --- @return T data
---- @overload fun(name: string, p: string, sep?: string, rep?: string, roots?: string[]): string
 function path.search(name, p, sep, rep, roots, func)
-	if not func then
-		function func(p)
-			fs = fs or require_alt "std.os.fs";
-			local stat, err = fs.stat(p);
-			if not stat then error(err .. ", stat " .. p) end
-		end
-	end
-
 	local errs = {};
 
 	for part in p:gmatch "[^;]+" do
@@ -92,9 +80,9 @@ function path.search(name, p, sep, rep, roots, func)
 	end
 
 	if #errs == 0 then
-		error "path string is empty";
+		error("path string is empty", 0);
 	else
-		error(errors.aggr(errs));
+		error(aggr_err.new(errs));
 	end
 end
 
