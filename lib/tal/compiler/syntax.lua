@@ -736,15 +736,37 @@ local map_stm_parsers = {
 					cond = node.error(syntax_loc(ctx, j));
 				end
 
-				if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_THEN) then
-					syntax_error(ctx, j, "expected 'then'");
-				else
-					j = j + 1;
-				end
+				if ctx.toks[j] and (
+					ctx.toks[j]:is_op(OP_RETURN) or
+					ctx.toks[j]:is_op(OP_BREAK) or
+					ctx.toks[j]:is_op(OP_CONTINUE) or
+					ctx.toks[j]:is_op(OP_GOTO)
+				) then
+					local ret_stm;
+					j, ret_stm = parse_stm(ctx, j);
 
-				scope_begin(ctx);
-				j, body, start_op = parse_stm_list(ctx, j, "'elseif', 'else' or 'end'", { OP_ELSEIF, OP_ELSE, OP_END });
-				scope_end(ctx);
+					body = { ret_stm };
+
+					if ctx.toks[j] and (
+						ctx.toks[j]:is_op(OP_ELSE) or
+						ctx.toks[j]:is_op(OP_ELSEIF)
+					) then
+						start_op = ctx.toks[j].val --[[@as integer]];
+						j = j + 1;
+					else
+						start_op = OP_END;
+					end
+				elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_THEN) then
+					j = j + 1;
+
+					scope_begin(ctx);
+					j, body, start_op = parse_stm_list(ctx, j, "'elseif', 'else' or 'end'", { OP_ELSEIF, OP_ELSE, OP_END });
+					scope_end(ctx);
+				else
+					syntax_error(ctx, j, "expected 'then'");
+					j = j + 1;
+					start_op = OP_END;
+				end
 
 				table.insert(conds, cond);
 				table.insert(bodies, body);
