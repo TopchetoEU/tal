@@ -44,7 +44,10 @@ local function process_handle(next, timeout, cb, is_ok, ...)
 		loop_th = coroutine.running();
 		local ok, e;
 		if type(cb) == "function" then
-			if not is_ok then error(...) end
+			if not is_ok then
+				loop_th = nil;
+				error(...);
+			end
 			ok, e = errors.spcall(cb, ...);
 		else
 			ok, e = cb:resume(is_ok, ...);
