@@ -192,7 +192,7 @@ return function (tal_root, backend)
 		tal_root = require "tal.path".cwd(cwd, tal_root);
 
 		package.roots[#package.roots] = tal_root;
-		ffi.roots[#ffi.roots + 1] = tal_root;
+		table.insert(ffi.roots, tal_root);
 	end
 
 	-- 7. load our io's open func
