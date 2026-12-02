@@ -1,3 +1,5 @@
+-- !!! Module used during phase 1. of loading
+
 --- @class tal.err: errbox
 --- @field children any[]
 --- @field name string

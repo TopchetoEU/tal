@@ -1,3 +1,4 @@
+-- !!! Module used during phase 1. of loading
 local aggr_err = require "tal.errors.aggr_err";
 
 local path = {

@@ -1,3 +1,5 @@
+-- !!! Module used during phase 1. of loading
+
 --- @diagnostic disable: duplicate-set-field
 
 local pkg_path = require "tal.package.path";

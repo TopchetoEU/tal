@@ -1,3 +1,5 @@
+-- !!! Module used during phase 1. of loading
+
 --- @class tal.errors.aggr: errbox
 --- @field children? any[]
 local aggr = {};
