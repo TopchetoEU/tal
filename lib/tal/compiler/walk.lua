@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local ops = require "tal.compiler.node".ops;
 
 --- @alias compiler.walk.target "multi" | "single" | "bool"

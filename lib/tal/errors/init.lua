@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local tag = require "tal.tag";
 local traced_err = require "tal.errors.traced_err";
 local aggr = require "tal.errors.aggr_err";

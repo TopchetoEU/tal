@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local syntax = require "tal.compiler.syntax";
 local downgrade = require "tal.compiler.downgrade";
 local stringify = require "tal.compiler.stringify";

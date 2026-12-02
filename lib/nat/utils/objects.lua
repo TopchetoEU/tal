@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @type table<integer, any>
 local map = {};
 --- @type integer

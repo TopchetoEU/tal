@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local node = {};
 
 --- @class node.base

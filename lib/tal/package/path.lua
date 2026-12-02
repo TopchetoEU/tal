@@ -1,4 +1,5 @@
--- !!! Module used during phase 1. of loading
+-- CAUTION!! Pre-package module!! DO NOT TOUCH!!!!
+
 local aggr_err = require "tal.errors.aggr_err";
 
 local path = {

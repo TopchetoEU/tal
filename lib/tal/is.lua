@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- Asks the object if it is of a given type
 --- @generic T
 --- @param obj any

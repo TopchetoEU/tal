@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @class tal.tag
 --- @field _label string
 local tag = {};

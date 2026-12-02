@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @class tal.errors.loc
 --- @field row integer
 --- @field col? integer

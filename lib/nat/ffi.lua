@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @class ffilib
 local ffi = require "ffi";
 local pkgpath = require "tal.package.path";

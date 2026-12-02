@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 require "tal.string";
 local nodes = require "tal.compiler.node";
 local buffer = require "string.buffer";

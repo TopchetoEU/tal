@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @class tal.errors.syntax
 --- @field msg string
 --- @field loc? tal.errors.loc

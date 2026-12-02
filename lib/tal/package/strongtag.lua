@@ -1,2 +1,3 @@
--- !!! Module used during phase 1. of loading
+-- CAUTION!! Pre-package module!! DO NOT TOUCH!!!!
+
 return setmetatable({}, { __metatable = "tal.package.strongtag" });

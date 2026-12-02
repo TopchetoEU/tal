@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local lex = require "tal.compiler.lex";
 local node = require "tal.compiler.node";
 local errors = require "tal.errors";

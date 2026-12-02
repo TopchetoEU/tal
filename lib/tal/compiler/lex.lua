@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local buffer = require "string.buffer";
 local ffi = require "nat.ffi";
 local libc = require "nat.libc";

@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 -- Since our compiler supports columns, we need to patch lua's debug library to use our mappings
 
 local mapping = require "tal.debug.mapping";

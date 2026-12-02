@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local syntax_err = require "tal.errors.syntax_err";
 local loc = require "tal.errors.loc";
 --- @type table<string, table<integer, tal.errors.loc>>

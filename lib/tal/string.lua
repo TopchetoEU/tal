@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 --- @diagnostic disable: duplicate-set-field
 local lex;
 local path --[[ = require "tal.path"]];

@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local nodes = require "tal.compiler.node";
 local syntax = require "tal.compiler.syntax";
 local walk = require "tal.compiler.walk";

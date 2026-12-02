@@ -1,3 +1,5 @@
+-- Pre-compiler module: Don't use non-standard syntax
+
 local debug = require "tal.debug";
 local is = require "tal.is";
 
