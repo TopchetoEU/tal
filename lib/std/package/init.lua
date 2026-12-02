@@ -45,7 +45,9 @@ package.pcallfunc = pcall;
 --- @overload fun(name: string, p: string, sep?: string, rep?: string, roots?: string[]): string
 function package.searchpath(name, p, sep, rep, roots, func)
 	return pkg_path.search(name, p, sep, rep, roots, func or function (path)
-		assert(package.openfunc(path)):close();
+		local f, err = package.openfunc(path);
+		if not f then error(err .. " " .. path, 0) end
+		f:close();
 		return path;
 	end);
 end
@@ -62,11 +64,13 @@ function package.searchpreload(name)
 end
 --- @param name string
 function package.searchbc(name)
-	local file, f = package.searchpath(name, package.bpath, nil, nil, package.roots, function (p)
+	local ok, file, f = pcall(package.searchpath, name, package.bpath, nil, nil, package.roots, function (p)
 		local res, err = package.openfunc(p);
-		if not res then error(err .. ", open " .. p, 0) end
+		if not res then error(err .. " " .. p, 0) end
 		return res;
 	end);
+	if not ok then return file end
+	--- @cast f file*
 
 	local src = f:read "a";
 	f:close();
@@ -77,11 +81,13 @@ function package.searchbc(name)
 end
 --- @param name string
 function package.searchlua(name)
-	local file, f = package.searchpath(name, package.path, nil, nil, package.roots, function (p)
+	local ok, file, f = pcall(package.searchpath, name, package.path, nil, nil, package.roots, function (p)
 		local res, err = package.openfunc(p);
-		if not res then error(err .. ", open " .. p, 0) end
+		if not res then error(err .. " " .. p, 0) end
 		return res;
 	end);
+	if not ok then return file end
+	--- @cast f file*
 
 	local src = f:read "a";
 	f:close();
@@ -92,7 +98,10 @@ function package.searchlua(name)
 end
 --- @param name string
 function package.searchc(name)
-	local file = package.searchpath(name, package.cpath, nil, nil, package.croots);
+	local ok, file = pcall(package.searchpath, name, package.cpath, nil, nil, package.croots);
+	if not ok then return file end
+	--- @cast file string
+
 	local funcname = name:match("^.*%-(.*)") or name;
 	funcname = "luaopen_" .. funcname:gsub("%.", "_");
 
@@ -109,12 +118,8 @@ function package.search(name)
 
 	for i = 1, #package.loaders do
 		local ok, res, data = package.pcallfunc(package.loaders[i], name);
-		if ok then
-			if data ~= nil then
-				return res --[[@as function]], data;
-			elseif res then
-				table.insert(errs, res);
-			end
+		if ok and data ~= nil then
+			return res --[[@as function]], data;
 		end
 
 		table.insert(errs, res);
