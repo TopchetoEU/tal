@@ -8,7 +8,9 @@ function aggr:__tostring()
 	local parts = {};
 
 	for i = 1, #self.children do
-		table.insert(parts, tostring(self.children[i]));
+		for line in tostring(self.children[i]):gmatch "[^\n]+" do
+			table.insert(parts, line);
+		end
 	end
 
 	return table.concat(parts, "\n");

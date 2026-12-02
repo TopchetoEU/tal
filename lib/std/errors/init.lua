@@ -118,6 +118,8 @@ local function spcall_fin(ok, ...)
 		local err = (...).err;
 		local stack = (...).stack;
 
+		if not stack then return false, err end
+
 		local n = 4;
 		while true do
 			if not debug.getinfo(n, "Snlf") then break end

@@ -3,6 +3,7 @@ local errors = require "std.errors";
 local debug = require "std.basic.debug";
 local traced_err = require "std.errors.traced_err";
 local error = errors.throw;
+local spcall = errors.spcall;
 require "std.basic.coroutine";
 
 local loop = {};
@@ -163,9 +164,9 @@ function loop.await(cancel, ok, ...)
 	cancels[th] = cancel or function () loop.reject(th, errors.canceled) end;
 
 	if not loop_th then
-		return await_fin_main(th, pcall(run_loop));
+		return await_fin_main(th, spcall(run_loop));
 	else
-		assert(loop_th ~= th);
+		assert(loop_th ~= th, "the main loop thread reached a yield point, but is already running the loop");
 		return await_fin_yield(th, coroutine.yield());
 	end
 end

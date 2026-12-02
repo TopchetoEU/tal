@@ -14,7 +14,9 @@ function path_err:__tostring()
 	local prefix = self.kind .. " '" .. self.name .. "' not found";
 
 	for i = 1, #self.children do
-		table.insert(res, tostring(self.children[i]));
+		for line in tostring(self.children[i]):gmatch "[^\n]+" do
+			res[#res + 1] = line;
+		end
 	end
 
 	if #res == 0 then

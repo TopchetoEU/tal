@@ -1,4 +1,3 @@
-local syntax_err = require "std.errors.syntax_err";
 local debug = require "std.basic.debug";
 local is = require "std.basic.is";
 
@@ -43,9 +42,7 @@ function traced.new(err, why, trace)
 	if type(err) == "string" then
 		local msg = err:match "^[^:]+:%d+: (.*)$";
 		if msg then
-			err = syntax_err.new(msg);
-		else
-			err = syntax_err.new(err);
+			err = msg;
 		end
 	end
 
