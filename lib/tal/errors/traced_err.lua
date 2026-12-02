@@ -1,4 +1,4 @@
-local debug = require "tal.debug.init";
+local debug = require "tal.debug";
 local is = require "tal.is";
 
 --- @class tal.errors.traced: errbox

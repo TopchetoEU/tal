@@ -1,6 +1,6 @@
 local sig  = require "tal.sig";
 local proc = require "tal.os.proc";
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 
 -- A wrapper around my libraries to mirror lua's "io" global library
 

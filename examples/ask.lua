@@ -1,4 +1,4 @@
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 
 local function ask(prompt)
 	local rawend = fs.ttyraw();

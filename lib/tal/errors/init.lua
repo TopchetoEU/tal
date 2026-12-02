@@ -1,7 +1,7 @@
 local tag = require "tal.tag";
 local traced_err = require "tal.errors.traced_err";
 local aggr = require "tal.errors.aggr_err";
-local debug = require "tal.debug.init";
+local debug = require "tal.debug";
 local is = require "tal.is";
 local error = error;
 local pcall = pcall;

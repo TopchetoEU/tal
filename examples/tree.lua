@@ -1,7 +1,7 @@
 -- An example tree printing program, that prints the structure of a given directory in a nice format
 -- Most of the complexity comes from the pretty-printing part
 
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 
 -- local f = assert(io.open("test.txt", "w"));
 local rawf = fs.stdout;

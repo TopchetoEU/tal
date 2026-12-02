@@ -1,5 +1,5 @@
 local loop = require "tal.loop";
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 local ffi = require "nat.ffi";
 
 local function start_lldebugger()

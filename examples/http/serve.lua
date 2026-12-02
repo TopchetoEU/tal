@@ -7,7 +7,7 @@ local loop = require "tal.loop";
 local path = require "tal.path";
 local pipe = require "tal.sync.pipe"
 
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 local net = require "tal.os.net";
 local signal = require "tal.os.signal";
 

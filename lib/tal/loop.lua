@@ -1,6 +1,6 @@
 local backend = require "tal._backend";
 local errors = require "tal.errors";
-local debug = require "tal.debug.init";
+local debug = require "tal.debug";
 local traced_err = require "tal.errors.traced_err";
 local error = errors.throw;
 local spcall = errors.spcall;

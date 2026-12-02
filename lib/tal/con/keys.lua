@@ -1,4 +1,4 @@
-local fs = require "tal.fs.init"
+local fs = require "tal.fs"
 local ansi = require "tal.con.ansi";
 
 --- @class tal.con.keys.evn

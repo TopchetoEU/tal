@@ -1,6 +1,6 @@
 local zlib = require "tal.proto.zlib";
 local mem  = require "tal.str.mem";
-local fs   = require "tal.fs.init"
+local fs   = require "tal.fs"
 
 local function compress(data, level)
 	local dst = mem.new();

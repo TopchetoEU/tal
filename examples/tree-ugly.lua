@@ -1,6 +1,6 @@
 -- A simpler version of examples.tree
 
-local fs = require "tal.fs.init";
+local fs = require "tal.fs";
 local path = require "tal.path";
 
 local function list(curr_path, depth)
