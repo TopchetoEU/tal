@@ -3,9 +3,9 @@
 -- - Using cooperative multithreading, processing multiple requests efficiently is made possible
 -- - The code, as low level as it may be, is concise, for what it does
 
-local io = require "std.io";
 local loop = require "std.loop";
 local path = require "std.path";
+local pipe = require "std.sync.pipe"
 
 local fs = require "std.os.fs";
 local net = require "std.os.net";
@@ -40,14 +40,14 @@ local function send_not_found(conn)
 end
 
 return function (serve_path)
-	signal.on "INT";
-	signal.on "BADPIPE";
+	local spipe = pipe.new();
+	signal.on("INT", spipe);
+	signal.mute "BADPIPE";
 
 	loop.fork(function ()
-		for sig in signal.wait do
+		for sig in spipe:iter() do
 			if sig == "INT" then
-				io.stderr:write "Interrutped!";
-				os.exit();
+				error "interrutped";
 			end
 		end
 	end)

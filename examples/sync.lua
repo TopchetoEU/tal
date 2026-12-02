@@ -17,17 +17,21 @@ return function()
 			end
 		end);
 
-		for i = 1, 100 do
+		for i = 1, 2 do
 			pin:write(i);
 			print("SQRT", pout:read());
 		end
+
+		pin:write();
 	end);
 
 	loop.fork(function()
-		for i = 1, 100 do
+		local i = 1;
+		while true do
 			print(i);
-			-- In long blocking loops, use this to not suffocate the other threads
+			i += 1;
 			loop.rest();
+			coroutine.cancelpt();
 		end
-	end)
+	end):daemon(true);
 end

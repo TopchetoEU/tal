@@ -1,5 +1,6 @@
 local zlib = require "std.proto.zlib";
 local mem  = require "std.str.mem";
+local fs   = require "std.os.fs"
 
 local function compress(data, level)
 	local dst = mem.new();
@@ -17,7 +18,7 @@ return function (fname)
 	if fname == "-" then
 		data = io.stdin:read "a";
 	else
-		data = io.open(fname):read "a";
+		data = fs.open(fname, "r"):to_string();
 	end
 
 	print "LVL %      IN           OUT";
