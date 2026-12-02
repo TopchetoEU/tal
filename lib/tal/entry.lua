@@ -48,6 +48,6 @@ return function (entry_mod, ...)
 	end, ...);
 
 	if not ok then
-		printing.eprint(tostring(e), nil, function (line) return stderr:write(line, "\n") end);
+		printing.eprint(tostring(e), nil, function (line) return io.stderr:write(line, "\n") end);
 	end
 end
