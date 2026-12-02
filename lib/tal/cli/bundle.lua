@@ -1,5 +1,5 @@
 local argp = require "tal.argp";
-local mklua = require "tal.bundle.mklua";
+local mklua = require "tal.cli.mklua";
 local proc = require "tal.os.proc";
 local ffi = require "ffi";
 local path_err = require "tal.package.path_err";

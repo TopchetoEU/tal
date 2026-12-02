@@ -1,5 +1,9 @@
 local path = require "tal.path";
 local argp = require "tal.argp";
+
+local bundle = require "tal.cli.bundle";
+local mklua = require "tal.cli.mklua";
+
 local readline;
 local cli = {};
 
@@ -83,12 +87,21 @@ function cli.print_version()
 end
 function cli.print_help()
 	print [[
+Syntax 1: [...flags] [file ...args]
 Options:
 --require (-l) [name]: Requires the given package before execution, similar to "lua -l"
 --help (-h): Shows this message
 --version (-v): Shows the version
 --eval (-e): Evaluates the rest of the arguments
---repl (-i): Enables interactive mode after all other tasks are done. Enters by default if no -e or file is specified]];
+--repl (-i): Enables interactive mode after all other tasks are done. Enters by default if no -e or file is specified
+--module (-m) <name> ...args: `require`'s the specified module and calls it with the rest of the argv as arguments
+
+Syntax 2: <tool> ...flags
+Invokes any of the following built-in tools:
+- mklua: Bundles a tal app to a C file
+- bundle: More ergonomic mklua, bundles an app to an executable
+
+]];
 end
 
 function cli.main(...)
@@ -104,6 +117,12 @@ function cli.main(...)
 	local file = nil;
 	local module = nil;
 	local args;
+
+	if ... == "bundle" then
+		return bundle(select(2, ...));
+	elseif ... == "mklua" then
+		return mklua.main(select(2, ...));
+	end
 
 	for arg, isopt in argv:iter() do
 		if isopt then
@@ -174,7 +193,7 @@ function cli.main(...)
 		end
 	elseif file then
 		local root = path.dirname(file);
-		package.roots:insert(root);
+		table.insert(package.roots, root);
 
 		local src;
 
@@ -189,7 +208,7 @@ function cli.main(...)
 
 		assert(load(src, "@" .. file, "t"))(table.unpack(args));
 
-		package.roots:delete(root);
+		table.delete(package.roots, root);
 	end
 
 	io.stdout:flush();

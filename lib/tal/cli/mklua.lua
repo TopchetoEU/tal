@@ -1,7 +1,7 @@
 local argp = require "tal.argp";
 local ffi = require "ffi";
 local lex = require "tal.compiler.lex";
-local mapping = require "tal.basic.debug.mapping";
+local mapping = require "tal.debug.mapping";
 local path_err = require "tal.package.path_err";
 
 --- @class tal.mklua.ctx
