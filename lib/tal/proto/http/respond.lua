@@ -4,11 +4,15 @@ local ffi = require "nat.ffi";
 
 --- @param conn tal.str
 --- @param code? integer
---- @param hdrs? tal.proto.http.headers
+--- @param hdrs? tal.proto.http.headers | table<string, string | string[]>
 --- @param req_hdrs? tal.proto.http.headers
 --- @param body? string | tal.str | fun(): string?
 return function (conn, code, hdrs, body, req_hdrs)
-	hdrs = hdrs or headers.new();
+	if not hdrs then
+		hdrs = headers.new();
+	elseif not is(hdrs, "tal.proto.http.headers") then
+		hdrs = headers.of(hdrs);
+	end
 
 	local etag = hdrs:get "etag";
 

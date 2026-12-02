@@ -10,7 +10,7 @@ local net_pool = require "tal.os.net_pool";
 --- @class tal.proto.http.fetch_opts
 --- @field url string
 --- @field method? "GET" | "POST" | "PUT" | "DELETE" | string
---- @field headers? tal.proto.http.headers
+--- @field headers? tal.proto.http.headers | table<string, string| string[]>
 --- @field body? string | tal.str | fun(): string?
 ---
 --- @field no_redirect? boolean
@@ -59,6 +59,8 @@ local function fetch(arg)
 
 	if not arg.headers then
 		arg.headers = headers.new();
+	elseif not is(arg.headers, "tal.proto.http.headers") then
+		arg.headers = headers.of(arg.headers);
 	end
 
 	arg.headers:set("host", parsed.host);
