@@ -3,6 +3,7 @@ local argp = require "tal.argp";
 
 local bundle = require "tal.cli.bundle";
 local mklua = require "tal.cli.mklua";
+local compile = require "tal.cli.compile";
 
 local readline;
 local cli = {};
@@ -100,6 +101,7 @@ Syntax 2: <tool> ...flags
 Invokes any of the following built-in tools:
 - mklua: Bundles a tal app to a C file
 - bundle: More ergonomic mklua, bundles an app to an executable
+- compile: Compiles each file in a source tree to a .ljc
 
 ]];
 end
@@ -122,6 +124,8 @@ function cli.main(...)
 		return bundle(select(2, ...));
 	elseif ... == "mklua" then
 		return mklua.main(select(2, ...));
+	elseif ... == "compile" then
+		return compile(select(2, ...));
 	end
 
 	for arg, isopt in argv:iter() do
