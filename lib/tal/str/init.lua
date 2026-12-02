@@ -1,9 +1,10 @@
-local ffi = require "nat.ffi"
+local ffi = require "nat.ffi";
 local libc = require "nat.libc";
 local errors = require "tal.errors";
 local buffer = require "string.buffer";
 local text = require "tal.str.text";
 local utf8 = require "tal.fmt.utf8";
+local spcall = errors.spcall;
 
 --- @class tal.io.stat
 --- @field type "file" | "dir" | "link" | "sock" | "fifo" | "char" | "blk"
@@ -196,7 +197,7 @@ function str:fullread(ptr, n)
 	local eof = false;
 
 	while true do
-		local ok, curr_n = errors.spcall(self.read, self, ptr, n);
+		local ok, curr_n = spcall(self.read, self, ptr, n);
 		if not ok then
 			if errors.is(curr_n, errors.eof) then
 				eof = true;
@@ -222,7 +223,7 @@ function str:fullwrite(ptr, n)
 	local eof = false;
 
 	while true do
-		local ok, curr_n = errors.spcall(self.write, self, ptr, n);
+		local ok, curr_n = spcall(self.write, self, ptr, n);
 		if not ok then
 			if errors.is(curr_n, errors.eof) then
 				eof = true;
@@ -267,7 +268,7 @@ function str:readlineto(buff, char)
 	local eof = true;
 	repeat
 		local ptr, ptr_n = buff:reserve(str.chunksize);
-		local ok, n, has_c = errors.spcall(self.readline, self, ptr, ptr_n, char or 0x0A);
+		local ok, n, has_c = spcall(self.readline, self, ptr, ptr_n, char or 0x0A);
 		if not ok then
 			if errors.is(n, errors.eof) then
 				if eof then error(errors.eof) end
@@ -292,7 +293,7 @@ function str:readto(buff, n)
 			local buff = ffi.new("char[?]", str.chunksize);
 
 			while true do
-				local ok, err = errors.spcall(self.read, self, buff, str.chunksize);
+				local ok, err = spcall(self.read, self, buff, str.chunksize);
 				if not ok then
 					if errors.is(err, errors.eof) then break end
 					error(err);
@@ -306,7 +307,7 @@ function str:readto(buff, n)
 		if not n then
 			repeat
 				local ptr, n = buff:reserve(str.chunksize);
-				local ok, res_n = errors.spcall(self.read, self, ptr, n);
+				local ok, res_n = spcall(self.read, self, ptr, n);
 				if not ok then
 					if errors.is(res_n, errors.eof) then break end
 					error(res_n);
@@ -358,7 +359,7 @@ end
 --- @param close? boolean = false If true, closes the stream after an EOF has been received
 function str:iter(buff, n, close)
 	return function ()
-		local ok, res = errors.spcall(self.read, self, buff, n);
+		local ok, res = spcall(self.read, self, buff, n);
 		if not ok then
 			if errors.is(res, errors.eof) then
 				if close then self:close() end

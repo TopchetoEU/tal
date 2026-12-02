@@ -109,6 +109,7 @@ end
 --- @field stdin? boolean
 --- @field stdout? boolean
 --- @field stderr? boolean
+--- @field windowssucks? boolean Doesn't escape argv args, because windows sucks...
 
 --- @param opts tal.proc.opts
 function proc.new(opts)

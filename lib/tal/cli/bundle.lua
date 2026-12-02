@@ -152,13 +152,13 @@ return function (...)
 			local lj_lib;
 
 			if ok_a1 then
-				lj_lib = lj_a1;
+				lj_lib = assert(lj_a1);
 			elseif ok_a2 then
-				lj_lib = lj_a2;
+				lj_lib = assert(lj_a2);
 			elseif ok_so1 then
-				lj_lib = lj_so1;
+				lj_lib = assert(lj_so1);
 			elseif ok_so2 then
-				lj_lib = lj_so2;
+				lj_lib = assert(lj_so2);
 			else
 				error(path_err.new("luajit", "library", { lj_a1, lj_a2, lj_so1, lj_so2 }));
 			end
