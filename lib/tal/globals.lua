@@ -36,7 +36,7 @@ throw = errors.throw;
 spcall = errors.spcall;
 sxpcall = errors.sxpcall;
 
-debug = require "tal.debug.init";
+debug = require "tal.debug";
 table = require "tal.table";
 io = require "tal.io";
 os = require "tal.os";
