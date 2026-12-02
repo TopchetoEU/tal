@@ -169,6 +169,7 @@ return function (tal_root)
 	-- 5. now that we have ffi, we can fix the root path to an absolute path
 	local cwd = require "impl":getpath "cwd";
 	tal_root = require "std.path".cwd(cwd, tal_root);
+	require "std.package.path".rep = require "std.path".sep;
 
 	package.roots[#package.roots] = tal_root;
 	ffi.roots[#ffi.roots] = tal_root;
