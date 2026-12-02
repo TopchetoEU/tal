@@ -31,9 +31,9 @@ local loop_th;
 local run_loop;
 
 --- @return boolean, ...
-local function process_handle(next, timeout, cb, is_ok, ...)
+local function process_handle(cb, is_ok, ...)
 	if cb == nil then
-		return next();
+		return run_loop();
 	elseif cb == coroutine.running() then
 		if is_ok then
 			return true, ...;
@@ -60,7 +60,7 @@ local function process_handle(next, timeout, cb, is_ok, ...)
 		if not ok then error(e) end
 	end
 
-	return next();
+	return run_loop();
 end
 local function has_non_daemons()
 	for i = 1, #sleeps do
@@ -86,14 +86,14 @@ end
 local function task_next()
 	local task = table.remove(queue, 1);
 	if task then
-		return process_handle(task_next, nil, task.cb, task.ok, table.unpack(task, 1, task.n));
+		return process_handle(task.cb, task.ok, table.unpack(task, 1, task.n));
 	end
 
 	local timeout;
 	if #sleeps > 0 then timeout = sleeps[#sleeps].time end
 
 	if timeout or next(cancels) then
-		return process_handle(run_loop, timeout, impl:next(timeout));
+		return process_handle(impl:next(timeout));
 	end
 
 	return false;
