@@ -1,6 +1,6 @@
 --- @meta
 
---- @class std.str.backend
+--- @class tal.str.backend
 local std_backend = {};
 
 --- @param ptr ffi.cdata*

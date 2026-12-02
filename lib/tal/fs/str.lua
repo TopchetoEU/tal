@@ -2,8 +2,8 @@ local str = require "tal.str";
 local loop = require "tal.loop";
 local errors = require "tal.errors";
 
---- @class std.os.fs.impl.str: std.str
---- @field _backend impl.fd
+--- @class tal.fs.str: tal.str
+--- @field _backend tal._backend.fd
 --- @field _closed boolean
 local str_impl = setmetatable({}, str);
 str_impl.__index = str_impl;
@@ -35,7 +35,7 @@ function str_impl:_close()
 	return true;
 end
 
---- @param fd impl.fd
+--- @param fd tal._backend.fd
 function str_impl.new(fd)
 	return setmetatable({ _backend = fd, _closed = false }, str_impl);
 end

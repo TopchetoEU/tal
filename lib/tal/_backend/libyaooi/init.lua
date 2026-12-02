@@ -9,7 +9,7 @@ local yo_proc = require "tal._backend.libyaooi.yo_proc";
 local yo_server = require "tal._backend.libyaooi.yo_server";
 local yo_ttyraw = require "tal._backend.libyaooi.yo_ttyraw";
 
---- @class impl.libyaooi.impl: impl
+--- @class tal._backend.libyaooi.impl: tal._backend
 --- @field queue nat.libyaooi.queue
 local yo_impl = {};
 yo_impl.__index = yo_impl;
@@ -42,7 +42,7 @@ local sig_table = {
 };
 
 --- @param owned boolean
---- @return impl.libyaooi.fd fd
+--- @return tal._backend.libyaooi.fd fd
 function yo_impl:openfd(fd, owned)
 	return yo_fd(self.queue, libyaooi.fd.new(fd, owned));
 end

@@ -1,4 +1,4 @@
---- @class std.err: errbox
+--- @class tal.err: errbox
 --- @field children any[]
 --- @field name string
 --- @field kind string

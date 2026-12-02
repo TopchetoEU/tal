@@ -1,11 +1,11 @@
 --- @diagnostic disable: cast-local-type
 local path_base = {};
 
---- @alias std.path.split fun(...: string): string[], integer | string?, boolean
---- @alias std.path.stringify fun(parts: string[], back_i: integer | string?, dir: boolean | "all"): string
+--- @alias tal.path.split fun(...: string): string[], integer | string?, boolean
+--- @alias tal.path.stringify fun(parts: string[], back_i: integer | string?, dir: boolean | "all"): string
 
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string path
 --- @return boolean dir
@@ -14,23 +14,23 @@ function path_base.join(split, stringify, ...)
 	return stringify(parts, i, dir), dir;
 end
 
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string
 function path_base.join_dir(split, stringify, ...)
 	local p, i = split(...);
 	return stringify(p, i, true);
 end
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string
 function path_base.join_file(split, stringify, ...)
 	local p, i = split(...);
 	return stringify(p, i, false);
 end
---- @param split std.path.split
+--- @param split tal.path.split
 --- @param ... string
 --- @return boolean
 function path_base.is_dir(split, ...)
@@ -38,8 +38,8 @@ function path_base.is_dir(split, ...)
 	return dir;
 end
 
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string
 --- @return boolean dir
@@ -58,8 +58,8 @@ function path_base.chroot(split, stringify, ...)
 	return stringify(parts, i, dir), dir;
 end
 
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string
 function path_base.cwd(split, stringify, ...)
@@ -92,8 +92,8 @@ end
 --- For DOS paths, if the drive of the second path differs from the one in the first, the second path is returned. Otherwise, one of the defined roots is taken
 ---
 --- This is usually used to convert an absolute path to a relative path, although there are cases in which an absolute path *may* be returned
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param src string From where to begin travsersing
 --- @param dst string Where to end the travsersal
 --- @return string
@@ -125,8 +125,8 @@ function path_base.diff(split, stringify, src, dst)
 	return stringify(res_parts, res_i, dst_dir);
 end
 
---- @param split std.path.split
---- @param stringify std.path.stringify
+--- @param split tal.path.split
+--- @param stringify tal.path.stringify
 --- @param ... string
 --- @return string
 function path_base.dirname(split, stringify, ...)
@@ -135,7 +135,7 @@ function path_base.dirname(split, stringify, ...)
 	return stringify(parts, i, true);
 end
 
---- @param split std.path.split
+--- @param split tal.path.split
 --- @param ... string
 --- @return string
 function path_base.filename(split, ...)

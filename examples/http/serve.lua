@@ -1,5 +1,5 @@
 -- Demonstrates a simple HTTP server, serving a given directory
--- - Using std.path, the requested path is contained within the root directory (no /../../../../etc/passwd possible)
+-- - Using tal.path, the requested path is contained within the root directory (no /../../../../etc/passwd possible)
 -- - Using cooperative multithreading, processing multiple requests efficiently is made possible
 -- - The code, as low level as it may be, is concise, for what it does
 

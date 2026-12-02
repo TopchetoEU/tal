@@ -1,6 +1,6 @@
 local libyaooi = require "nat.libyaooi";
 
---- @class impl.libyaooi.dir: impl.dir
+--- @class tal._backend.libyaooi.dir: tal._backend.dir
 --- @field queue nat.libyaooi.queue
 --- @field closed boolean
 --- @field fd nat.libyaooi.dir

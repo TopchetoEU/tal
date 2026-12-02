@@ -2,7 +2,7 @@ local keys = require "tal.con.keys";
 local utf8 = require "tal.fmt.utf8";
 local ansi = require "tal.con.ansi";
 
---- @param k std.con.keys
+--- @param k tal.con.keys
 local function pmain(k)
 
 	io.stderr:write(ansi.gen_clear "screen");

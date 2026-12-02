@@ -2,11 +2,11 @@ local http = require "tal.proto.http";
 local headers = require "tal.proto.http.headers";
 local ffi = require "nat.ffi";
 
---- @param conn std.str
+--- @param conn tal.str
 --- @param code? integer
---- @param hdrs? std.proto.http.headers
---- @param req_hdrs? std.proto.http.headers
---- @param body? string | std.str | fun(): string?
+--- @param hdrs? tal.proto.http.headers
+--- @param req_hdrs? tal.proto.http.headers
+--- @param body? string | tal.str | fun(): string?
 return function (conn, code, hdrs, body, req_hdrs)
 	hdrs = hdrs or headers.new();
 

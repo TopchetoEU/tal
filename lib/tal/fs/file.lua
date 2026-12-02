@@ -1,8 +1,8 @@
 local str = require "tal.str";
 local loop = require "tal.loop";
 
---- @class std.os.fs.impl.file: std.str
---- @field _backend impl.fd
+--- @class tal.fs.file: tal.str
+--- @field _backend tal._backend.fd
 --- @field _closed boolean
 --- @field _ptr integer
 local file_impl = setmetatable({}, str);
@@ -46,7 +46,7 @@ function file_impl:_close()
 	return true;
 end
 
---- @class std.os.fs.impl.file
+--- @class tal.fs.file
 local file_seek_impl = setmetatable({}, file_impl);
 file_seek_impl.__index = file_seek_impl;
 file_seek_impl.__metatable = "tal.os.fs.impl.file";
@@ -71,7 +71,7 @@ function file_seek_impl:_seek(whence, offset)
 	return self._ptr;
 end
 
---- @param fd impl.fd
+--- @param fd tal._backend.fd
 --- @param noseek boolean
 function file_impl.new(fd, noseek)
 	return setmetatable({ _backend = fd, _closed = false, _ptr = 0 }, noseek and file_impl or file_seek_impl);

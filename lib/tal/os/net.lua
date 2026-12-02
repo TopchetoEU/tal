@@ -5,21 +5,21 @@ local collected = require "tal.table.collected";
 local errors = require "tal.errors";
 local net = {};
 
---- @alias std.os.net.addrinfo_flags string
+--- @alias tal.os.net.addrinfo_flags string
 --- |+ "4" EV_AI_IPV4
 --- |+ "6" EV_AI_IPV6
 --- |+ "m" EV_AI_IPV4_MAPPED
 --- |+ "b" EV_AI_BIND
 --- |+ "n" EV_AI_NODNS
 
---- @class std.os.net.server
---- @field _fd impl.server
+--- @class tal.os.net.server
+--- @field _fd tal._backend.server
 --- @field _mngd string | true?
 local server = {};
 server.__index = server;
 server.__metatable = "tal.os.net.server";
 
---- @return std.str client
+--- @return tal.str client
 --- @return string ip
 --- @return integer port
 function server:next()
@@ -40,7 +40,7 @@ server.__gc = server.close;
 --- @param port integer
 --- @param protocol? "tcp" | "udp" = "tcp"
 --- @param max_n? integer = 32
---- @return std.os.net.server
+--- @return tal.os.net.server
 function net.bind(addr, port, protocol, max_n)
 	local f = loop.await(impl:bind(coroutine.running(), addr, port, protocol or "tcp", max_n or 32));
 	return collected(setmetatable({ _fd = f, _mngd = true }, server));
@@ -48,7 +48,7 @@ end
 --- @param addr string
 --- @param port integer
 --- @param protocol? "tcp" | "udp" = "tcp"
---- @return std.str
+--- @return tal.str
 function net.connect(addr, port, protocol)
 	local f = loop.await(impl:connect(coroutine.running(), addr, port, protocol or "tcp"));
 	return str.new(f);
@@ -56,8 +56,8 @@ end
 --- @param name string
 --- @param port integer
 --- @param protocol? "tcp" | "udp" = "tcp"
---- @param flags? std.os.net.addrinfo_flags
---- @return std.str
+--- @param flags? tal.os.net.addrinfo_flags
+--- @return tal.str
 function net.nameconnect(name, port, protocol, flags)
 	local ips = net.getaddrinfo(name, flags or "");
 
@@ -74,7 +74,7 @@ function net.nameconnect(name, port, protocol, flags)
 	error "unknown hostname";
 end
 --- @param name string
---- @param flags std.os.net.addrinfo_flags
+--- @param flags tal.os.net.addrinfo_flags
 --- @return string[]
 function net.getaddrinfo(name, flags)
 	return loop.await(impl:getaddrinfo(coroutine.running(), name, flags));

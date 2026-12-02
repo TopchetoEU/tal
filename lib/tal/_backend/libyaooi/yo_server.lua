@@ -2,7 +2,7 @@ local process_args = require "tal._backend.process_args";
 local libyaooi = require "nat.libyaooi";
 local yo_fd = require "tal._backend.libyaooi.yo_fd";
 
---- @class impl.libyaooi.server: impl.server
+--- @class tal._backend.libyaooi.server: tal._backend.server
 --- @field queue nat.libyaooi.queue
 --- @field fd nat.libyaooi.fd
 --- @field closed boolean

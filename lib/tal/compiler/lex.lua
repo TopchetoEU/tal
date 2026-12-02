@@ -318,12 +318,12 @@ end
 --- @field lines integer[]
 --- @field i integer
 --- @field fname? string
---- @field _cache? std.errors.loc
+--- @field _cache? tal.errors.loc
 local lazy_loc = {};
 lazy_loc.__index = lazy_loc;
 lazy_loc.__metatable = "tal.errors.loc_lazy";
 
---- @return std.errors.loc
+--- @return tal.errors.loc
 function lazy_loc:get()
 	if self._cache then return self._cache end
 

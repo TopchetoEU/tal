@@ -147,7 +147,7 @@ return function (tal_root)
 
 	local env = mkenv(getfenv());
 
-	-- 1. load std.package with the given root
+	-- 1. load tal.package with the given root
 	if tal_root then
 		package.path = (tal_root .. "/?.lua;" .. tal_root .. "/?/init.lua;") .. package.path;
 	end

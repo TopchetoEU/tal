@@ -10,20 +10,20 @@ local loop = {};
 
 local fork_i = 1;
 
---- @class std.loop.task
+--- @class tal.loop.task
 --- @field cb thread | function
 --- @field ok boolean
 --- @field n integer
 --- @field [integer] any
 
---- @class std.loop.wait_task: std.loop.task
+--- @class tal.loop.wait_task: tal.loop.task
 --- @field time number
 
 --- @type table<thread, fun()>
 local cancels = setmetatable({}, { __mode = "k" });
---- @type std.loop.task[]
+--- @type tal.loop.task[]
 local queue = {};
---- @type std.loop.wait_task[]
+--- @type tal.loop.wait_task[]
 local sleeps = {};
 --- @type thread?
 local loop_th;

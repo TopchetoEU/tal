@@ -4,7 +4,7 @@
 -- All "async" functions can short-circtuit by returning true + the return values.
 -- Otherwise, they will return false, and later on, will return the udata + the results from poll()
 
---- @class impl.fd
+--- @class tal._backend.fd
 local file = {};
 --- @param buff ffi.cdata*
 --- @param n integer
@@ -45,7 +45,7 @@ function file:chmod(udata, mode) end
 function file:chown(udata, uid, gid) end
 function file:close() end
 
---- @class impl.dir
+--- @class tal._backend.dir
 local dir = {};
 
 --- @return fun()? cancel
@@ -53,22 +53,22 @@ local dir = {};
 function dir:next(udata) end
 function dir:close() end
 
---- @class impl.server
+--- @class tal._backend.server
 local server = {};
 --- @return fun()? cancel
---- @return impl.fd client
+--- @return tal._backend.fd client
 --- @return string ip
 --- @return integer port
 function server:next(udata) end
 function server:close() end
 
---- @class impl.iterenv
+--- @class tal._backend.iterenv
 local iterenv = {};
 --- @return string
 function iterenv:next() end
 function iterenv:close() end
 
---- @class impl.process
+--- @class tal._backend.process
 local process = {};
 --- @return fun()? cancel
 --- @return integer code
@@ -76,27 +76,27 @@ function process:wait(udata) end
 -- TODO: add close()
 -- function process:close() end
 
---- @class impl.ttyraw
+--- @class tal._backend.ttyraw
 local ttyraw = {};
 function ttyraw:close() end
 
---- @class impl
---- @field stdin impl.fd
---- @field stdout impl.fd
---- @field stderr impl.fd
+--- @class tal._backend
+--- @field stdin tal._backend.fd
+--- @field stdout tal._backend.fd
+--- @field stderr tal._backend.fd
 local impl = {};
 
 --- Converts an OS fd to a stream
 --- @param fd integer | ffi.cdata*
 --- @param owned boolean
---- @return impl.fd file
+--- @return tal._backend.fd file
 function impl:openfd(fd, owned) end
 
 --- @param path string
 --- @param flags tal.io.open_flags
 --- @param mode integer
 --- @return fun()? cancel
---- @return impl.fd file
+--- @return tal._backend.fd file
 function impl:open(udata, path, flags, mode) end
 --- @param path string
 --- @param mode integer
@@ -105,7 +105,7 @@ function impl:open(udata, path, flags, mode) end
 function impl:mkdir(udata, path, mode) end
 --- @param path string
 --- @return fun()? cancel
---- @return impl.dir dir
+--- @return tal._backend.dir dir
 function impl:opendir(udata, path) end
 
 --- @param src string
@@ -131,17 +131,17 @@ function impl:remove(udata, path) end
 --- @param port integer
 --- @param protocol "tcp" | "udp"
 --- @return fun()? cancel
---- @return impl.fd client
+--- @return tal._backend.fd client
 function impl:connect(udata, addr, port, protocol) end
 --- @param addr string
 --- @param port integer
 --- @param protocol "tcp" | "udp"
 --- @param max_n integer
 --- @return fun()? cancel
---- @return impl.server server
+--- @return tal._backend.server server
 function impl:bind(udata, addr, port, protocol, max_n) end
 --- @param name string
---- @param flags std.os.net.addrinfo_flags
+--- @param flags tal.os.net.addrinfo_flags
 --- @return fun()? cancel
 --- @return string[] addrs
 function impl:getaddrinfo(udata, name, flags) end
@@ -153,17 +153,17 @@ function impl:getaddrinfo(udata, name, flags) end
 --- @param stdout? boolean
 --- @param stderr? boolean
 --- @return fun()? cancel
---- @return { proc: impl.process, stdin?: impl.fd, stdout?: impl.fd, stder?: impl.fd }
+--- @return { proc: tal._backend.process, stdin?: tal._backend.fd, stdout?: tal._backend.fd, stder?: tal._backend.fd }
 function impl:spawn(udata, argv, env, cwd, stdin, stdout, stderr) end
 
---- @param signal std.signal
+--- @param signal tal.signal
 --- @return true
 function impl:sig_on(signal) end
---- @param signal std.signal
+--- @param signal tal.signal
 --- @return true
 function impl:sig_off(signal) end
 --- @return fun()? cancel
---- @return std.signal
+--- @return tal.signal
 function impl:sig_wait(udata) end
 
 --- @param kind "real" | "mono" | "cpu"
@@ -180,11 +180,11 @@ function impl:env_get(name) end
 --- @param val string
 --- @return true
 function impl:env_set(name, val) end
---- @return impl.iterenv
+--- @return tal._backend.iterenv
 function impl:iterenv() end
 
---- @param fd impl.fd
---- @return impl.ttyraw
+--- @param fd tal._backend.fd
+--- @return tal._backend.ttyraw
 function impl:ttyraw(fd) end
 
 --- Returns a callback + arguments to be called if successful

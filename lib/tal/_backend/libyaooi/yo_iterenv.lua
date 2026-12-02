@@ -1,4 +1,4 @@
---- @class impl.libyaooi.iterenv: impl.iterenv
+--- @class tal._backend.libyaooi.iterenv: tal._backend.iterenv
 --- @field fd nat.libyaooi.enviter
 --- @field closed boolean
 local yo_iterenv = {};

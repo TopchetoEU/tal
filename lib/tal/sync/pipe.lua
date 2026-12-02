@@ -1,7 +1,7 @@
 local loop = require "tal.loop";
 local errors = require "tal.errors";
 
---- @class std.sync.pipe
+--- @class tal.sync.pipe
 --- @field _readers thread[]
 --- @field _writers thread[]
 --- @field _data? table

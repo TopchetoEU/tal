@@ -2,10 +2,10 @@ local loop = require "tal.loop"
 local time = require "tal.os.time"
 local net  = require "tal.os.net"
 local ssl  = require "tal.proto.ssl"
---- @class std.os.net_pool
+--- @class tal.os.net_pool
 --- @field timeout number
---- @field _conns table<string, { conn: std.str, ssl: boolean, timer: fun() }>
---- @field _conns_rev table<std.str, string>
+--- @field _conns table<string, { conn: tal.str, ssl: boolean, timer: fun() }>
+--- @field _conns_rev table<tal.str, string>
 local net_pool = {};
 net_pool.__index = net_pool;
 net_pool.__metatable = "tal.os.net_pool";
@@ -50,7 +50,7 @@ function net_pool:connect(ip, port, kind)
 	return self._conns[literal].conn;
 end
 
---- @param conn std.str
+--- @param conn tal.str
 --- @param host string
 function net_pool:ssl_begin(conn, host)
 	assert(self._conns_rev[conn], "connection not pooled");
@@ -68,7 +68,7 @@ function net_pool:ssl_begin(conn, host)
 	return new;
 end
 
---- @param str std.str
+--- @param str tal.str
 function net_pool:close_conn(str)
 	if self._conns_rev[str] then
 		local literal = self._conns_rev[str]

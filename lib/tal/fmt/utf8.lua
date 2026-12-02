@@ -263,7 +263,7 @@ function utf8.char(...)
 	return utf8.tchar { ... };
 end
 
---- @param f std.str
+--- @param f tal.str
 --- @param lax? boolean = false
 function utf8.read(f, lax)
 	local b = f:readbyte();

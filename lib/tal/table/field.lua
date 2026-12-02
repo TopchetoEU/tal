@@ -1,4 +1,4 @@
---- @class std.field
+--- @class tal.field
 local field = {};
 field.__index = field;
 field.__metatable = "tal.field";

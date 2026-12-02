@@ -1,4 +1,4 @@
---- @class std.con.colors
+--- @class tal.con.colors
 local ansi = {};
 
 local colors = {

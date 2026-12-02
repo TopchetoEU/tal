@@ -1,7 +1,7 @@
 local ffi = require "nat.ffi";
 local str = require "tal.str";
 
---- @type std.con.colors
+--- @type tal.con.colors
 local ansi = {};
 
 local colors = {

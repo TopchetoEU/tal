@@ -1,9 +1,9 @@
 --- @diagnostic disable: assign-type-mismatch
 local str = require "tal.str";
 
---- @class std.str.cross: std.str
---- @field _r std.str
---- @field _w std.str
+--- @class tal.str.cross: tal.str
+--- @field _r tal.str
+--- @field _w tal.str
 local cross = setmetatable({}, str);
 cross.__index = cross;
 cross.__metatable = "tal.str.cross";
@@ -42,8 +42,8 @@ function cross:_close()
 	self._w:close();
 end
 
---- @param r std.str
---- @param w std.str
+--- @param r tal.str
+--- @param w tal.str
 function cross.new(r, w)
 	local res = setmetatable({ _r = r, _w = w }, cross);
 

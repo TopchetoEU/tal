@@ -1,7 +1,7 @@
 local loop = require "tal.loop";
 local errors = require "tal.errors";
 
---- @class std.sync.mutex
+--- @class tal.sync.mutex
 --- @field _locked boolean
 --- @field _waiters thread[]
 local mutex = {};

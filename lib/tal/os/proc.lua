@@ -6,19 +6,19 @@ local str = require "tal.str";
 local impl_str = require "tal.fs.str";
 local errors = require "tal.errors";
 
---- @class std.os.proc
---- @field _fd impl.process
+--- @class tal.os.proc
+--- @field _fd tal._backend.process
 --- @field _mng string?
 --- @field _closed boolean
---- @field stdin std.str?
---- @field stdout std.str?
---- @field stderr std.str?
+--- @field stdin tal.str?
+--- @field stdout tal.str?
+--- @field stderr tal.str?
 local proc = {};
 proc.__index = proc;
 proc.__metatable = "tal.os.proc";
 
 
---- @class std.os.proc.err
+--- @class tal.os.proc.err
 --- @field code integer
 proc.err = {};
 proc.err.__index = proc.err;
@@ -101,7 +101,7 @@ function proc:__gc()
 	end
 end
 
---- @class std.proc.opts
+--- @class tal.proc.opts
 --- @field argv string[]
 --- @field path? string | boolean Supports package.overridepath, set to ";;" or true to use PATH env variable. Set to false for no path resolution
 --- @field env? { [string]: string, [integer]: { [1]: string, [2]: string } }
@@ -110,7 +110,7 @@ end
 --- @field stdout? boolean
 --- @field stderr? boolean
 
---- @param opts std.proc.opts
+--- @param opts tal.proc.opts
 function proc.new(opts)
 	local os_path = (os.getenv "PATH" or ""):gsub(":", ";");
 

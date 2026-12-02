@@ -30,7 +30,7 @@ io.stderr = fs.stderr:to_text();
 
 --- @param path string
 --- @param mode? openmode
---- @return std.strtxt?
+--- @return tal.strtxt?
 --- @return string? err
 function io.open(path, mode)
 	--- @type tal.io.open_flags
@@ -95,7 +95,7 @@ function io.flush()
 	pcall(io.stderr.flush, io.stderr);
 	return true;
 end
---- @param file? std.strtxt
+--- @param file? tal.strtxt
 function io.close(file)
 	if file then
 		file:close();

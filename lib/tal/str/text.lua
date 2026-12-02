@@ -5,8 +5,8 @@ local objects = require "nat.utils.objects";
 local is = require "tal.is";
 local errors = require "tal.errors";
 
---- @class std.strtxt
---- @field str std.str
+--- @class tal.strtxt
+--- @field str tal.str
 local strtxt = {};
 strtxt.__index = strtxt;
 strtxt.__metatable = "tal.strtxt";
@@ -84,7 +84,7 @@ function strtxt:lines(fmt, close)
 		end
 	end
 end
---- @param src std.strtxt | std.str | string | string.buffer | fun(): string?
+--- @param src tal.strtxt | tal.str | string | string.buffer | fun(): string?
 --- @param close? boolean = false
 function strtxt:pipe(src, close)
 	if is(src, "string") or is(src, "buffer") then
@@ -97,7 +97,7 @@ function strtxt:pipe(src, close)
 	elseif is(src, "tal.strtxt") then
 		self.str:pipe(src.str, close);
 	else
-		self.str:pipe(src --[[@as std.str]], close);
+		self.str:pipe(src --[[@as tal.str]], close);
 	end
 
 	return self;
@@ -142,7 +142,7 @@ function strtxt:close()
 	return self;
 end
 
---- @param str std.str
+--- @param str tal.str
 function strtxt.new(str)
 	return setmetatable({ str = str }, strtxt);
 end

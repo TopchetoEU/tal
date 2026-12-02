@@ -1,6 +1,6 @@
 local libyaooi = require "nat.libyaooi";
 
---- @class impl.libyaooi.proc: impl.process
+--- @class tal._backend.libyaooi.proc: tal._backend.process
 --- @field queue nat.libyaooi.queue
 --- @field fd nat.libyaooi.proc
 --- @field closed boolean

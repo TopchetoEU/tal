@@ -2,8 +2,8 @@ local loop = require "tal.loop";
 local collected = require "tal.table.collected";
 local errors = require "tal.errors";
 
---- @class std.os.fs.dir
---- @field hnd impl.dir
+--- @class tal.fs.dir
+--- @field hnd tal._backend.dir
 --- @field closed boolean
 local dir = {};
 dir.__index = dir;
@@ -15,7 +15,7 @@ function dir:read()
 	return loop.await(self.hnd:next(coroutine.running()));
 end
 function dir:iter()
-	--- @param self std.os.fs.dir
+	--- @param self tal.fs.dir
 	--- @return string?
 	return function (self)
 		local ok, res = errors.spcall(self.read, self);

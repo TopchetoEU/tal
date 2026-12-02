@@ -959,7 +959,7 @@ end
 
 --- @param req nat.libyaooi.req
 --- @param name string
---- @param flags? std.os.net.addrinfo_flags
+--- @param flags? tal.os.net.addrinfo_flags
 --- @return fun()? cancel
 --- @return boolean? ok
 --- @return string[] names

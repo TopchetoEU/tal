@@ -1,7 +1,7 @@
 local loop = require "tal.loop";
 local errors = require "tal.errors";
 
---- @class std.sync.cond
+--- @class tal.sync.cond
 --- @field _waiters thread[]
 --- @field _pending boolean
 local cond = {};

@@ -2,7 +2,7 @@ local impl = require "tal._backend.init";
 local loop = require "tal.loop";
 local pipe = require "tal.sync.pipe";
 
---- @alias std.signal
+--- @alias tal.signal
 --- | "INT" Ctrl + C was pressed
 --- | "QUIT" Ctrl + Q was pressed
 --- | "ABRT" Aborted by abort()
@@ -17,7 +17,7 @@ local pipe = require "tal.sync.pipe";
 
 local signal = {};
 
---- @type table<std.signal, std.sync.pipe[]>
+--- @type table<tal.signal, tal.sync.pipe[]>
 local listeners = {};
 
 loop.fork(function ()
@@ -32,8 +32,8 @@ end)
 	:name "Signal handler"
 	:daemon(true);
 
---- @param sig std.signal
---- @param cond std.sync.pipe
+--- @param sig tal.signal
+--- @param cond tal.sync.pipe
 function signal.on(sig, cond)
 	if not listeners[sig] then
 		listeners[sig] = {};
@@ -42,8 +42,8 @@ function signal.on(sig, cond)
 
 	table.insert(listeners[sig], cond);
 end
---- @param sig std.signal
---- @param cond std.sync.pipe
+--- @param sig tal.signal
+--- @param cond tal.sync.pipe
 function signal.off(sig, cond)
 	if not listeners[sig] then
 		return false;
@@ -59,7 +59,7 @@ function signal.off(sig, cond)
 	end
 end
 
---- @param sig std.signal
+--- @param sig tal.signal
 function signal.mute(sig)
 	local p = pipe.new();
 	signal.on(sig, p);

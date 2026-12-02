@@ -1,13 +1,13 @@
---- @class std.proto.http.headers
+--- @class tal.proto.http.headers
 --- @field _map table<string, string[]>
 local headers = {};
 headers.__index = headers;
 headers.__metatable = "tal.proto.http.headers";
 
---- @return (fun(self: std.proto.http.headers, prev?: string): string?, ...: string?), std.proto.http.headers
+--- @return (fun(self: tal.proto.http.headers, prev?: string): string?, ...: string?), tal.proto.http.headers
 function headers:keys()
 	--- @param prev string?
-	--- @param self std.proto.http.headers
+	--- @param self tal.proto.http.headers
 	return function (self, prev)
 		return (next(self._map, prev));
 	end, self;

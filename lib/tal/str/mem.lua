@@ -2,7 +2,7 @@ local str = require "tal.str";
 local buffer = require "string.buffer";
 local ffi = require "nat.ffi";
 
---- @class std.str.mem: std.str
+--- @class tal.str.mem: tal.str
 --- @field data string.buffer
 local mem = setmetatable({}, str);
 mem.__index = mem;

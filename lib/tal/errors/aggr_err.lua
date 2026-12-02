@@ -1,4 +1,4 @@
---- @class std.errors.aggr: errbox
+--- @class tal.errors.aggr: errbox
 --- @field children? any[]
 local aggr = {};
 aggr.__index = aggr;

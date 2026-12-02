@@ -1,7 +1,7 @@
 local debug = require "tal.debug.init";
 local is = require "tal.is";
 
---- @class std.errors.traced: errbox
+--- @class tal.errors.traced: errbox
 --- @field why string
 --- @field trace string
 --- @field err any

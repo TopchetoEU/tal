@@ -1,4 +1,4 @@
---- @class std.tag
+--- @class tal.tag
 --- @field _label string
 local tag = {};
 tag.__index = tag;

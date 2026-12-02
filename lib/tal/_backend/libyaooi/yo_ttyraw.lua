@@ -1,6 +1,6 @@
 local libyaooi = require "nat.libyaooi";
 
---- @class impl.libyaooi.ttyraw: impl.ttyraw
+--- @class tal._backend.libyaooi.ttyraw: tal._backend.ttyraw
 --- @field closed boolean
 --- @field fd nat.libyaooi.tty_raw
 local yo_ttyraw = {};

@@ -1,4 +1,4 @@
---- @class std.errors.loc
+--- @class tal.errors.loc
 --- @field row integer
 --- @field col? integer
 --- @field fname? string

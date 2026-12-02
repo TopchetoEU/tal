@@ -64,7 +64,7 @@ return function (...)
 	local server = net.bind(ip or "127.0.0.1", port or 4312);
 
 	local broadcast_pipe = pipe.new();
-	--- @type table<std.strtxt, true>
+	--- @type table<tal.strtxt, true>
 	local conns = {};
 	local i = 1;
 

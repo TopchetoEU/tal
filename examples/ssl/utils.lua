@@ -1,13 +1,13 @@
 local json = require "tal.fmt.json";
 local utils = {};
 
---- @param stream std.strtxt
+--- @param stream tal.strtxt
 function utils.read_string(stream)
 	local res = stream:read "l";
 	return res and res:unquote();
 end
 
---- @param stream std.strtxt
+--- @param stream tal.strtxt
 --- @param str string
 function utils.write_string(stream, str)
 	stream:write(str:quote(), "\n");

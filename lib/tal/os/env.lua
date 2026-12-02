@@ -14,8 +14,8 @@ function env.set(key, val)
 	sig.str(val, "val");
 	return impl:env_set(key, val)
 end
---- @return fun(self: impl.iterenv): string?, string?
---- @return impl.iterenv
+--- @return fun(self: tal._backend.iterenv): string?, string?
+--- @return tal._backend.iterenv
 function env.iter()
 	return function (self)
 		local res = self:next();
@@ -31,7 +31,7 @@ function env.iter()
 end
 
 --- A map-like representation of the environment
---- @class std.os.env.map
+--- @class tal.os.env.map
 env.map = setmetatable({}, {
 	__index = function (self, k)
 		return env.get(k);

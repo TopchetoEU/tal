@@ -1,16 +1,16 @@
 local fs = require "tal.fs.init"
 local ansi = require "tal.con.ansi";
 
---- @class std.con.keys.evn
---- @class std.con.keys.evn
+--- @class tal.con.keys.evn
+--- @class tal.con.keys.evn
 --- @field evn "down" | "up" | "repeat"
 --- @field key? integer Key code that was pressed
 --- @field chr? integer UTF-8 codepoint which was inputted
 --- @field mod integer
 
---- @class std.con.keys
+--- @class tal.con.keys
 --- @field _rawend fun()
---- @field _queue std.con.keys.evn[]
+--- @field _queue tal.con.keys.evn[]
 local keys = {};
 keys.__index = keys;
 keys.__metatable = "tal.con.keys";
@@ -188,7 +188,7 @@ local translations = {
 	S = keys.codes.F4,
 };
 
---- @return std.con.keys.evn?
+--- @return tal.con.keys.evn?
 function keys:read()
 	local c;
 
@@ -231,7 +231,7 @@ function keys:read()
 				end
 			end
 
-			--- @type std.con.keys.evn
+			--- @type tal.con.keys.evn
 			local evn = {
 				evn = "down",
 				mod = 0,
@@ -362,7 +362,7 @@ function keys:read()
 	end
 
 	table.insert(self._queue, { evn = "up", chr = chr, key = key, mod = mod });
-	--- @type std.con.keys.evn
+	--- @type tal.con.keys.evn
 	return { evn = "down", chr = chr, key = key, mod = mod };
 end
 

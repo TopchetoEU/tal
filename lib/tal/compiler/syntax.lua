@@ -119,7 +119,7 @@ local un_op_map = {
 
 --- @class syntax.ctx
 --- @field toks tal.compiler.token[]
---- @field errs std.errors.syntax[]
+--- @field errs tal.errors.syntax[]
 --- @field scope? syntax.scope
 --- @field glob syntax.scope
 

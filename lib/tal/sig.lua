@@ -1,6 +1,6 @@
 local sig = {};
 
---- @class std.sig.err
+--- @class tal.sig.err
 --- @field fname string
 --- @field arg string | integer
 --- @field msg string

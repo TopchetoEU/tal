@@ -1,6 +1,6 @@
---- @class std.errors.syntax
+--- @class tal.errors.syntax
 --- @field msg string
---- @field loc? std.errors.loc
+--- @field loc? tal.errors.loc
 local syntax_err = {};
 syntax_err.__index = syntax_err;
 syntax_err.__metatable = "tal.errors.syntax";
@@ -19,7 +19,7 @@ function syntax_err:__tostring()
 end
 
 --- @param msg string
---- @param loc? std.errors.loc
+--- @param loc? tal.errors.loc
 function syntax_err.new(msg, loc)
 	return setmetatable({ msg = msg, loc = loc }, syntax_err);
 end

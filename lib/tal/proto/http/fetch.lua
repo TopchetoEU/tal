@@ -7,24 +7,24 @@ local sig = require "tal.sig";
 local time = require "tal.os.time";
 local net_pool = require "tal.os.net_pool";
 
---- @class std.proto.http.fetch_opts
+--- @class tal.proto.http.fetch_opts
 --- @field url string
 --- @field method? "GET" | "POST" | "PUT" | "DELETE" | string
---- @field headers? std.proto.http.headers
---- @field body? string | std.str | fun(): string?
+--- @field headers? tal.proto.http.headers
+--- @field body? string | tal.str | fun(): string?
 ---
 --- @field no_redirect? boolean
 --- @field no_ratelimit? boolean
 --- @field no_ua? boolean
 --- @field no_error? boolean
---- @field pool? std.os.net_pool | false
+--- @field pool? tal.os.net_pool | false
 --- @field max_depth? integer
 ---
 --- @field waitfn? fun(time: number)
 
---- @param arg std.proto.http.fetch_opts
---- @param res_hdr std.proto.http.headers
---- @param conn std.str
+--- @param arg tal.proto.http.fetch_opts
+--- @param res_hdr tal.proto.http.headers
+--- @param conn tal.str
 local function fetch_fin(arg, res_hdr, conn)
 	if arg.pool == false then
 		conn:close();
@@ -36,7 +36,7 @@ local function fetch_fin(arg, res_hdr, conn)
 	end
 end
 
---- @param arg std.proto.http.fetch_opts | string
+--- @param arg tal.proto.http.fetch_opts | string
 local function fetch(arg)
 	if type(arg) == "string" then
 		arg = { url = arg };
@@ -94,7 +94,7 @@ local function fetch(arg)
 	}, arg.body ~= nil);
 
 	if arg.body then
-		--- @cast body_out std.str
+		--- @cast body_out tal.str
 		body_out:to_text():pipe(arg.body):close();
 	end
 

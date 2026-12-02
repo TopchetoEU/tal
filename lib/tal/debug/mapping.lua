@@ -1,6 +1,6 @@
 local syntax_err = require "tal.errors.syntax_err";
 local loc = require "tal.errors.loc";
---- @type table<string, table<integer, std.errors.loc>>
+--- @type table<string, table<integer, tal.errors.loc>>
 local maps = {};
 
 local mapping = {};
@@ -17,7 +17,7 @@ function mapping.short_name(name)
 end
 
 --- @param name? string
---- @param loc? std.errors.loc
+--- @param loc? tal.errors.loc
 --- @param msg string
 function mapping.err_stringify(name, loc, msg)
 	local parts = {};
@@ -64,7 +64,7 @@ function mapping.err_parse(e)
 end
 
 --- @param err string
---- @param fallback? table<integer, std.errors.loc>
+--- @param fallback? table<integer, tal.errors.loc>
 function mapping.err_map(err, fallback)
 	local e = mapping.err_parse(err);
 	if e ~= syntax_err then return e end
@@ -89,7 +89,7 @@ function mapping.map(name, line)
 	end
 end
 --- @param name string
---- @param map table<integer, std.errors.loc>
+--- @param map table<integer, tal.errors.loc>
 function mapping.emit_map(name, map)
 	if maps[name] then return end
 	maps[name] = map;

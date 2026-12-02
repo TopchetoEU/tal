@@ -18,15 +18,15 @@ local utf8 = require "tal.fmt.utf8";
 --- @field inode integer
 --- @field links integer
 
---- @class std.str.buffrange
+--- @class tal.str.buffrange
 --- @field data ffi.cdata*
 --- @field f integer
 --- @field l integer
 
---- @class std.str: std.str.backend
+--- @class tal.str: tal.str.backend
 --- @field _closed boolean
---- @field _rstack std.str.buffrange[]
---- @field _wbuff? std.str.buffrange
+--- @field _rstack tal.str.buffrange[]
+--- @field _wbuff? tal.str.buffrange
 --- @field _wbuffc? integer
 local str = {};
 str.__index = str;
@@ -70,7 +70,7 @@ function str:read(ptr, n)
 	while self._rstack and #self._rstack > 0 do
 		if n <= 0 then break end
 
-		local part = table.remove(self._rstack) --[[@as std.str.buffrange]];
+		local part = table.remove(self._rstack) --[[@as tal.str.buffrange]];
 		local part_n = part.l - part.f;
 
 		if part_n > n then
@@ -373,7 +373,7 @@ function str:iter(buff, n, close)
 end
 
 --- Writes the given stream, string or string generator to the stream
---- @param src std.str
+--- @param src tal.str
 --- @param close? boolean = false
 function str:pipe(src, close)
 	if self._closed then error(errors.closed) end

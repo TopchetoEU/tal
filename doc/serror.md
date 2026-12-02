@@ -20,7 +20,7 @@ It behaves just like `xpcall`, but if an error occurs, an error handle will be c
 
 ## `serrnew` and `serrunpack`
 
-These functions are not exposed as globals and are only accessible via the `std.errors` module. They are used to create and unpack the intermediate representation of a stackful error. These are useful for working with non-stackful rethrowing lua code:
+These functions are not exposed as globals and are only accessible via the `tal.errors` module. They are used to create and unpack the intermediate representation of a stackful error. These are useful for working with non-stackful rethrowing lua code:
 
 ```lua
 local ok, err = coroutine.resume(...);

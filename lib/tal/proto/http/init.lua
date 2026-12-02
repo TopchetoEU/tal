@@ -77,20 +77,20 @@ local codes_msgs = {
 	[511] = "Network Authentication Required",
 };
 
---- @class std.proto.http.req
+--- @class tal.proto.http.req
 --- @field method string
 --- @field path string
---- @field headers std.proto.http.headers
---- @field body? std.str
+--- @field headers tal.proto.http.headers
+--- @field body? tal.str
 
---- @class std.proto.http.res
+--- @class tal.proto.http.res
 --- @field code integer
---- @field headers std.proto.http.headers
---- @field body? std.str
+--- @field headers tal.proto.http.headers
+--- @field body? tal.str
 
 local http = {};
 
---- @param conn std.str
+--- @param conn tal.str
 function http.read_headers(conn)
 	local res = headers.new();
 	local buff = buffer.new();
@@ -117,10 +117,10 @@ function http.read_headers(conn)
 		-- end
 	end
 end
---- @param conn std.str
---- @param hdr std.proto.http.headers
---- @param closefn? fun(str: std.str) | false
---- @return std.str?
+--- @param conn tal.str
+--- @param hdr tal.proto.http.headers
+--- @param closefn? fun(str: tal.str) | false
+--- @return tal.str?
 function http.read_body(conn, hdr, closefn)
 	local len = tonumber((hdr:get "content-length"));
 	local chunked = false;
@@ -199,9 +199,9 @@ function http.read_body(conn, hdr, closefn)
 		return conn;
 	end
 end
---- @param conn std.str
---- @return std.proto.http.req? head
---- @param closefn? fun(str: std.str) | false
+--- @param conn tal.str
+--- @return tal.proto.http.req? head
+--- @param closefn? fun(str: tal.str) | false
 function http.read_req(conn, closefn)
 	local line = conn:readlineto(buffer.new()):get();
 	if #line == 0 then return nil end
@@ -215,9 +215,9 @@ function http.read_req(conn, closefn)
 
 	return { method = type, path = path, headers = hdr, body = body };
 end
---- @param conn std.str
---- @param closefn? fun(str: std.str) | false
---- @return std.proto.http.res? code
+--- @param conn tal.str
+--- @param closefn? fun(str: tal.str) | false
+--- @return tal.proto.http.res? code
 function http.read_res(conn, closefn)
 	local line = conn:readlineto(buffer.new()):get();
 	if #line == 0 then return nil end
@@ -236,8 +236,8 @@ function http.read_res(conn, closefn)
 	};
 end
 
---- @param conn std.str
---- @param hdr std.proto.http.headers
+--- @param conn tal.str
+--- @param hdr tal.proto.http.headers
 function http.write_headers(conn, hdr)
 	local txt = conn:to_text();
 	for key in hdr:keys() do
@@ -248,11 +248,11 @@ function http.write_headers(conn, hdr)
 
 	txt:write "\r\n";
 end
---- @param conn std.str
---- @param hdr std.proto.http.headers
+--- @param conn tal.str
+--- @param hdr tal.proto.http.headers
 --- @param body? false
---- @return std.str?
---- @overload fun(conn: std.str, hdr: std.proto.http.headers, body: true): std.str
+--- @return tal.str?
+--- @overload fun(conn: tal.str, hdr: tal.proto.http.headers, body: true): tal.str
 function http.write_body(conn, hdr, body)
 	if not body then return nil end
 
@@ -309,11 +309,11 @@ function http.write_body(conn, hdr, body)
 
 	return self:setwbuff(nil, str.chunksize);
 end
---- @param conn std.str
---- @param req std.proto.http.req
+--- @param conn tal.str
+--- @param req tal.proto.http.req
 --- @param body? boolean
---- @return std.str?
---- @overload fun(conn: std.str, req: std.proto.http.req, body: true): std.str
+--- @return tal.str?
+--- @overload fun(conn: tal.str, req: tal.proto.http.req, body: true): tal.str
 function http.write_req(conn, req, body)
 	req.body = http.write_body(conn, req.headers, body);
 
@@ -322,11 +322,11 @@ function http.write_req(conn, req, body)
 
 	return req.body;
 end
---- @param conn std.str
---- @param res std.proto.http.res
+--- @param conn tal.str
+--- @param res tal.proto.http.res
 --- @param body? boolean
---- @return std.str?
---- @overload fun(conn: std.str, res: std.proto.http.res, body: true): std.str
+--- @return tal.str?
+--- @overload fun(conn: tal.str, res: tal.proto.http.res, body: true): tal.str
 function http.write_res(conn, res, body)
 	res.body = http.write_body(conn, res.headers, body);
 

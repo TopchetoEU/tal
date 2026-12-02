@@ -2,7 +2,7 @@ local buffer = require "string.buffer";
 local sig = require "tal.sig";
 local path = require "tal.path";
 
---- @class std.path.url
+--- @class tal.path.url
 --- @field scheme? string
 --- @field username? string
 --- @field password? string
@@ -112,7 +112,7 @@ function url.parse_path(raw)
 end
 
 --- @param raw string
---- @return std.path.url
+--- @return tal.path.url
 function url.parse(raw)
 	local scheme, username, password, host, port, path, params;
 
@@ -176,7 +176,7 @@ function url.parse(raw)
 	};
 end
 
---- @param parsed std.path.url
+--- @param parsed tal.path.url
 function url.stringify(parsed)
 	local res = buffer.new();
 
@@ -211,8 +211,8 @@ function url.stringify(parsed)
 	return tostring(res);
 end
 
---- @param curr std.path.url | string
---- @param new std.path.url | string
+--- @param curr tal.path.url | string
+--- @param new tal.path.url | string
 function url.navigate(curr, new)
 	if type(curr) == "string" then
 		curr = url.parse(curr);

@@ -4,25 +4,25 @@ local cond = require "tal.sync.cond";
 local str = require "tal.str";
 local errors = require "tal.errors";
 
---- @class std.proto.ssl_opts
---- @field backend std.str The stream over which to do TLS
+--- @class tal.proto.ssl_opts
+--- @field backend tal.str The stream over which to do TLS
 --- @field host? string For clients, name of the server we are connecting to
 --- @field owned? boolean If set to true, closing the created stream will close the backend too
 --- @field role? "client" | "server" What role the TLS stream will have. By default client
 --- @field cert? string Certificate to use. Only for servers
 --- @field key? string Private key to use. Only for servers
 
---- @class std.proto.ssl: std.str
+--- @class tal.proto.ssl: tal.str
 --- @field hnd nat.libssl.ssl
 --- @field bin nat.libssl.bio
 --- @field bout nat.libssl.bio
 ---
---- @field str std.str
+--- @field str tal.str
 --- @field owned boolean
 ---
 --- @field reading boolean
 --- @field writting boolean
---- @field cond std.sync.cond
+--- @field cond tal.sync.cond
 local ssl_str = setmetatable({}, str);
 ssl_str.__index = ssl_str;
 ssl_str.__metatable = "tal.proto.ssl";
@@ -136,7 +136,7 @@ function ssl_str:_close()
 	self.str = nil;
 end
 
---- @param opts std.proto.ssl_opts
+--- @param opts tal.proto.ssl_opts
 function ssl_str.new(opts)
 	local owned = opts.owned or false;
 	local role = opts.role or "client";

@@ -1,7 +1,7 @@
 local sig = require "tal.sig";
 local libyaooi = require "nat.libyaooi";
 
---- @class impl.libyaooi.fd: impl.fd
+--- @class tal._backend.libyaooi.fd: tal._backend.fd
 --- @field queue nat.libyaooi.queue
 --- @field fd nat.libyaooi.fd
 --- @field closed boolean

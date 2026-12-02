@@ -26,7 +26,7 @@ fs.stdout:setwbuff(nil, str.chunksize, 0x0A);
 --- | "runtime"
 --- | "cwd"
 
---- @alias std.os.fs.open_flags string
+--- @alias tal.fs.open_flags string
 --- |+ "r" Read
 --- |+ "w" Write
 --- |+ "a" Append
@@ -42,9 +42,9 @@ function fs.openfd(fd, owned)
 	return impl_str.new(impl:openfd(fd, owned));
 end
 --- @param path string
---- @param flags std.os.fs.open_flags
+--- @param flags tal.fs.open_flags
 --- @param ... integer | string
---- @return std.str
+--- @return tal.str
 function fs.open(path, flags, ...)
 	local fd = loop.await(impl:open(coroutine.running(), path, flags, str.parsechmod(...)));
 	local append = flags:find "a";
@@ -140,7 +140,7 @@ function fs.path(type)
 	return impl:getpath(type or "cwd");
 end
 
---- @param fd? std.str
+--- @param fd? tal.str
 function fs.ttyraw(fd)
 	if not fd then fd = fs.stdin end
 	local fd = is(fd, "tal.os.fs.impl.file") or is(fd, "tal.os.fs.impl.str");

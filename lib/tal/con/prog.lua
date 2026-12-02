@@ -1,12 +1,12 @@
 local ansi = require "tal.con.ansi";
 local mutex = require "tal.sync.mutex";
 
---- @class std.con.prog
---- @field private _backend std.strtxt
+--- @class tal.con.prog
+--- @field private _backend tal.strtxt
 --- @field private _lines boolean[]
 --- @field private _cursor integer
 --- @field private _max_i integer
---- @field private _mut std.sync.mutex
+--- @field private _mut tal.sync.mutex
 local prog = {};
 prog.__index = prog;
 prog.__metatable = "tal.con.prog";
@@ -54,7 +54,7 @@ function prog:finish()
 	self._mut:unlock();
 end
 
---- @param backend std.strtxt
+--- @param backend tal.strtxt
 function prog.new(backend)
 	return setmetatable({ _lines = {}, _cursor = 1, _max_i = 0, _mut = mutex.new(), _backend = backend }, prog);
 end
