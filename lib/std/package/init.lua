@@ -156,7 +156,6 @@ package.croots[#package.croots + 1] = ".";
 --- @type (fun(name: string): function | string, any?)[]
 package.loaders = { package.searchpreload, package.searchlua, package.searchc };
 package.searchers = package.loaders;
-package.path = package.overridepath(package.path, ";;@" .. pkgpath.rep .. "?.lua;@" .. pkgpath.rep .. "?" .. pkgpath.rep .. "init.lua");
 
 if jit.os == "Windows" then
 	package.cpath = package.overridepath(package.cpath, ";;@\\?.dll");
