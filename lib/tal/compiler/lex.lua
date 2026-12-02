@@ -1,5 +1,5 @@
 local buffer = require "string.buffer";
-local ffi = require "ffi";
+local ffi = require "nat.ffi";
 local libc = require "nat.libc";
 local syntax_err = require "tal.errors.syntax_err";
 local loc = require "tal.errors.loc";

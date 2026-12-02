@@ -4,9 +4,7 @@ local pkgpath = require "tal.package.path";
 local path_err = require "tal.package.path_err";
 local errors = require "tal.errors";
 local jit = require "jit";
-
-local strings = {};
-local strings_i = 1;
+local objects = require "nat.utils.objects"
 
 local ffi_load = ffi.load;
 
@@ -37,10 +35,8 @@ end
 --- @return fun() unpin, ffi.cdata*, integer
 function ffi.toptr_manual(str)
 	local ptr = ffi.cast("char*", str);
-	local str_key = strings_i;
-	strings_i = strings_i + 1;
-	strings[str_key] = str;
-	return function () strings[str_key] = nil end, ptr, #str;
+	local key = objects.add(str);
+	return function () objects.del(key) end, ptr, #str;
 end
 --- This function pins `str` to a global table. Use this only if the returned pointer will outlive `str`
 --- @param str string | string.buffer
