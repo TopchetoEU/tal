@@ -1,40 +1,30 @@
-local stderr = io.stderr;
-local has_dbg, dbg = pcall(require, "lldebugger");
+local errors = require "std.errors";
+local printing = require "std.con.printing";
+local loop = require "std.loop";
+local fs = require "std.os.fs";
+local ffi = require "nat.ffi";
+
+-- local stderr = _ENV.old_io.stderr;
+
+local function start_lldebugger()
+	local dbgenv = setmetatable({
+		debug = setmetatable({ traceback = debug.old_traceback }, { __index = debug }),
+		io = _ENV.old_io,
+	}, { __index = _ENV });
+
+	package.env = dbgenv;
+	local has_dbg, dbg = pcall(require, "lldebugger");
+	package.env = _ENV;
+
+	if has_dbg then dbg.start() end
+end
 
 return function (entry_mod, ...)
-	require "ffi";
-	-- Breaks stuff if called twice
-	package.preload.ffi = nil;
-	local oldenv = getfenv();
-
-	if has_dbg then
-		oldenv.debug = require "std.basic.debug";
-		local old_tb = debug.traceback;
-		dbg.start();
-		oldenv.debug.traceback = old_tb;
-	end
-
-	local env = setmetatable({}, { __index = oldenv });
-	env._G = env;
-	env._ENV = env;
-	-- setfenv(0, _G);
-	setfenv(1, env);
-
-	local errors = require "std.errors";
-	local printing = require "std.con.printing";
-
 	local ok, e = errors.spcall(function (...)
-		local package = require "std.package";
-		require = package.require;
-		package.env = env;
+		table.insert(package.roots, fs.path "cwd");
+		table.insert(ffi.roots, fs.path "cwd");
 
-		require "std.basic.globals";
-		local loop = require "std.loop";
-		local fs = require "std.os.fs";
-		local ffi = require "nat.ffi";
-
-		package.roots:insert(fs.path "cwd");
-		ffi.roots:insert(fs.path "cwd");
+		start_lldebugger();
 
 		local entry = require(entry_mod);
 
