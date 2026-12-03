@@ -34,7 +34,8 @@ return function (conn, code, hdrs, body, req_hdrs)
 	end
 
 	if etag then
-		hdrs:set("cache-control", "max-age=0, must-revalidate");
+		hdrs:set("cache-control", "private, no-cache");
+		hdrs:set("vary", "Accept-Encoding");
 		hdrs:set("etag", etag);
 	end
 
