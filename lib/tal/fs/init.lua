@@ -114,6 +114,22 @@ function fs.readdir(path)
 	return assert(fs.opendir(path)):iter();
 end
 
+--- @param path string
+--- @param cb fun(path: string): false?
+function fs.recursedir(path, cb)
+	local function recurser(root, curr, cb)
+		if cb(curr) == false then return false end
+
+		if fs.stat(root/curr).type == "dir" then
+			for child in fs.readdir(root/curr) do
+				if recurser(root, curr/child, cb) == false then return false end
+			end
+		end
+	end
+
+	return recurser(path, "", cb);
+end
+
 --- @param src string
 --- @param dst string
 --- @return true?, string?
