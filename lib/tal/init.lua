@@ -135,6 +135,8 @@ local function mkenv(env)
 		rawset = env.rawset,
 		rawequal = env.rawequal,
 		rawlen = env.rawlen,
+
+		collectgarbage = collectgarbage,
 	};
 
 	res._G = res;
