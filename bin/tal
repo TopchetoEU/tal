@@ -9,21 +9,20 @@ local function test(path)
 	return f ~= nil;
 end
 
-local root;
-
-if test(bin_dir .. "/../lib/lua/tal/init.lua") then
-	root = bin_dir .. "/../lib/lua";
-elseif test(bin_dir .. "/../lib/tal/init.lua") then
-	root = bin_dir .. "/../lib";
-else
-	root = nil;
+local root = nil;
+local ok, tal = pcall(require, "tal");
+if not ok then
+	if test(bin_dir .. "/../lib/lua/tal/init.lua") then
+		root = bin_dir .. "/../lib/lua";
+	elseif test(bin_dir .. "/../lib/tal/init.lua") then
+		root = bin_dir .. "/../lib";
+	else
+		error "tal entry not found";
+	end
 end
 
-local tal;
 if root then
 	tal = dofile(root .. "/tal/init.lua");
-else
-	tal = require "tal";
 end
 
 return tal(root)
