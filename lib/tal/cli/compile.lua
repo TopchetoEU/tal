@@ -15,19 +15,21 @@ Syntax: ...options ...src[:dst]
 ]];
 
 --- @param src string
---- @param dst string
---- @param no_ext_ch? boolean
-local function compile(src, dst, strip, no_ext_ch)
-	pprint(src, dst, strip, no_ext_ch);
-	if assert(fs.stat(src)).type == "dir" then
-		for child in fs.readdir(src) do
-			compile(src/child, dst/child, strip, false);
-		end
-	elseif no_ext_ch or src:find "%.lua$" then
-		fs.mkdirs(dst/"..", "775");
+--- @param dst? string
+local function compile(src, dst, strip)
+	if fs.stat(src).type == "dir" then
+		dst = dst or src;
 
-		if not no_ext_ch then
-			dst = dst:sub(1, -5) .. ".ljc";
+		for child, stat in fs.recursedir(src) do
+			if stat.type == "dir" then
+				fs.mkdirs(dst/child, "775");
+			elseif child:find "%.lua$" then
+				compile(src/child, dst/child:gsub("%.lua$", ".ljc"), strip);
+			end
+		end
+	else
+		if not dst then
+			dst = (src:match "^(.*)%.lua$" or src) .. ".ljc";
 		end
 
 		local func = assert(loadfile(src));
@@ -65,6 +67,6 @@ return function (...)
 	if #pairs == 0 then return print(help_msg) end
 
 	for _, pair in ipairs(pairs) do
-		compile(pair.src, pair.dst or pair.src, not debug, not pair.dst);
+		compile(pair.src, pair.dst or pair.src, not debug);
 	end
 end
