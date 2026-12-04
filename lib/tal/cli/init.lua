@@ -18,7 +18,7 @@ function cli.load_eval(src, name, env)
 end
 
 function cli.repl(prefix, eot)
-	readline = readline or require_alt "nat.libedit";
+	readline = readline or require "nat.libedit";
 	prefix = prefix or "";
 	-- TODO: uncomment when libreadline is made concurrent
 	-- assert(signal.on "INT");
