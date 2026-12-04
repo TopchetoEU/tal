@@ -30,7 +30,7 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 	end
 
 	if name == nil then name = chunk end
-	if mode == "b" or mode == "bt" then
+	if mode == "b" or mode == "bt" or not mode then
 		local fun, err = load_raw(chunk, name, "b", env);
 		if fun then
 			return fun;
