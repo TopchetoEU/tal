@@ -9,7 +9,7 @@ local dir = {};
 dir.__index = dir;
 dir.__metatable = "tal.fs.dir";
 
---- @return string?
+--- @return string
 function dir:read()
 	if self.closed then error(errors.closed) end
 	return loop.await(self.hnd:next(coroutine.running()));

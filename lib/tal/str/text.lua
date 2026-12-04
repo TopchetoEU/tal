@@ -1,7 +1,6 @@
 local buffer = require "string.buffer";
 local sig = require "tal.sig";
 local ffi = require "nat.ffi";
-local objects = require "nat.utils.objects";
 local is = require "tal.is";
 local errors = require "tal.errors";
 local catch = errors.catch;

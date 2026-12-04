@@ -147,7 +147,7 @@ end
 
 --- Creates a TAL global table
 --- @param tal_root? string The directory that contains the tal modules
---- @param backend tal._backend
+--- @param backend? tal._backend
 --- @return table
 return function (tal_root, backend)
 	local old_path = package.path;
