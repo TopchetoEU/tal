@@ -38,13 +38,8 @@ function zlib.reader:_readto(dst)
 
 	repeat
 		if not has_output and #src == 0 then
-			local ok, err = spcall(self._backend.readto, self._backend, src, str.chunksize);
-			if not ok then
-				if errors.is(err, errors.eof) then
-					src_eof = true;
-				else
-					error(err);
-				end
+			if catch(self._backend.readto, errors.eof, self._backend, src, str.chunksize) then
+				src_eof = true;
 			end
 		end
 

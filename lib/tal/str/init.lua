@@ -4,7 +4,7 @@ local errors = require "tal.errors";
 local buffer = require "string.buffer";
 local text = require "tal.str.text";
 local utf8 = require "tal.fmt.utf8";
-local spcall = errors.spcall;
+local catch = errors.catch;
 
 --- @class tal.io.stat
 --- @field type "file" | "dir" | "link" | "sock" | "fifo" | "char" | "blk"
@@ -197,14 +197,10 @@ function str:fullread(ptr, n)
 	local eof = false;
 
 	while true do
-		local ok, curr_n = spcall(self.read, self, ptr, n);
-		if not ok then
-			if errors.is(curr_n, errors.eof) then
-				eof = true;
-				break;
-			else
-				error(curr_n);
-			end
+		local err, curr_n = catch(self.read, errors.eof, self, ptr, n);
+		if err then
+			eof = true;
+			break;
 		end
 
 		res = res + curr_n;
@@ -223,14 +219,10 @@ function str:fullwrite(ptr, n)
 	local eof = false;
 
 	while true do
-		local ok, curr_n = spcall(self.write, self, ptr, n);
-		if not ok then
-			if errors.is(curr_n, errors.eof) then
-				eof = true;
-				break;
-			else
-				error(curr_n);
-			end
+		local err, curr_n = catch(self.write, errors.eof, self, ptr, n);
+		if err then
+			eof = true;
+			break;
 		end
 
 		res = res + curr_n;
@@ -268,14 +260,10 @@ function str:readlineto(buff, char)
 	local eof = true;
 	repeat
 		local ptr, ptr_n = buff:reserve(str.chunksize);
-		local ok, n, has_c = spcall(self.readline, self, ptr, ptr_n, char or 0x0A);
-		if not ok then
-			if errors.is(n, errors.eof) then
-				if eof then error(errors.eof) end
-				break;
-			end
-
-			error(n);
+		local err, n, has_c = catch(self.readline, errors.eof, self, ptr, ptr_n, char or 0x0A);
+		if err then
+			if eof then error(errors.eof) end
+			break;
 		end
 
 		buff:commit(n);
@@ -293,10 +281,8 @@ function str:readto(buff, n)
 			local buff = ffi.new("char[?]", str.chunksize);
 
 			while true do
-				local ok, err = spcall(self.read, self, buff, str.chunksize);
-				if not ok then
-					if errors.is(err, errors.eof) then break end
-					error(err);
+				if catch(self.read, errors.eof, self, buff, str.chunksize) then
+					break;
 				end
 			end
 		else
@@ -307,11 +293,8 @@ function str:readto(buff, n)
 		if not n then
 			repeat
 				local ptr, n = buff:reserve(str.chunksize);
-				local ok, res_n = spcall(self.read, self, ptr, n);
-				if not ok then
-					if errors.is(res_n, errors.eof) then break end
-					error(res_n);
-				end
+				local err, res_n = catch(self.read, errors.eof, self, ptr, n);
+				if err then break end
 
 				buff:commit(res_n);
 			until res_n == 0;
@@ -359,14 +342,10 @@ end
 --- @param close? boolean = false If true, closes the stream after an EOF has been received
 function str:iter(buff, n, close)
 	return function ()
-		local ok, res = spcall(self.read, self, buff, n);
-		if not ok then
-			if errors.is(res, errors.eof) then
-				if close then self:close() end
-				return nil;
-			end
-
-			error(res);
+		local err, res = catch(self.read, errors.eof, self, buff, n);
+		if err then
+			if close then self:close() end
+			return nil;
 		end
 
 		return res;

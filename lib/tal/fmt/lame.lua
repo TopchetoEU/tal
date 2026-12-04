@@ -122,11 +122,9 @@ local function parse_str(src, i, eol)
 	if not src:match("^['\"]", j) then return i end
 
 	-- TODO: expose module with generic whitespace-skippers and literal parsers, instead of doing *this*
-	local ok, j, res = spcall(lex.parse_string, { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, i - 1);
-	if not ok then
-		local e = errors.firstof(j, "tal.errors.syntax");
-		if e then throw(i, e.msg) end
-		error(j);
+	local err, j, res = catch(lex.parse_string, "tal.errors.syntax", { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, i - 1);
+	if err then
+		throw(i, errors.firstof(err, "tal.errors.syntax").msg);
 	end
 
 	j = j + 1;
@@ -154,15 +152,11 @@ local function parse_num(src, i, eol)
 	end
 
 	-- TODO: expose module with generic whitespace-skippers and literal parsers, instead of doing *this*
-	local ok, j, kind, val = spcall(lex.parse_number, { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, j - 1);
-	if not ok then
-		local e = errors.firstof(j, "tal.errors.syntax");
-		if e then
-			if e.msg == "malformed number" then return i end
-			throw(i, e.msg);
-		else
-			error(j);
-		end
+	local err, j, kind, val = catch(lex.parse_number, "tal.errors.syntax", { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, j - 1);
+	if err then
+		local err = assert(errors.firstof(err, "tal.errors.syntax"));
+		if err.msg == "malformed number" then return i end
+		throw(i, err.msg);
 	end
 
 	j = j + 1;
@@ -356,11 +350,12 @@ end
 
 --- @param src string
 return function (src)
-	local ok, err, res = spcall(parse_table, src, 1, nil);
-	if not ok then
-		local e = errors.firstof(err, "tal.errors.syntax");
-		if e then e.loc = loc.from_src(src, e.loc.fname, e.loc.row) end
-		error(e);
+	local err, j, res = catch(parse_table, "tal.errors.syntax", src, 1, nil);
+	if err then
+		local err = assert(errors.firstof(err, "tal.errors.syntax"));
+		err.loc = loc.from_src(src, err.loc.fname, err.loc.row);
+		throw(err);
 	end
+
 	return res;
 end

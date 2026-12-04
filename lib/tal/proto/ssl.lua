@@ -38,13 +38,10 @@ local function doread(self)
 
 	local ptr = ffi.new "char[8192]";
 
-	local ok, n = spcall(self.str.read, self.str, ptr, 8192);
-	-- if n == 0 then ok = false; n = "unexpected ssl stream eof" end
-	if not ok then
+	local n = ensure(self.str.read, function ()
 		self.reading = false;
 		self.cond:signal(true);
-		error(n);
-	end
+	end, self.str, ptr, 8192);
 	--- @cast n integer
 
 	self.bin:write(n, ptr);
@@ -69,12 +66,10 @@ local function dowrite(self)
 		local n = self.bout:read(8192, buff);
 		if not n or n == 0 then break end
 
-		local ok, err = spcall(self.str.fullwrite, self.str, buff, n);
-		if not ok then
+		ensure(self.str.fullwrite, function ()
 			self.writting = false;
 			self.cond:signal(true);
-			error(err);
-		end
+		end, self.str, buff, n);
 	end
 
 	self.writting = false;

@@ -18,17 +18,13 @@ function dir:iter()
 	--- @param self tal.fs.dir
 	--- @return string?
 	return function (self)
-		local ok, res = errors.spcall(self.read, self);
-		if not ok then
-			if errors.is(res, errors.eof) then
-				self:close();
-				return nil;
-			else
-				error(res);
-			end
+		local err, res = errors.catch(self.read, errors.eof, self);
+		if err then
+			self:close();
+			return nil;
 		end
 
-		return res --[[@as string]];
+		return res;
 	end, self;
 end
 function dir:close()

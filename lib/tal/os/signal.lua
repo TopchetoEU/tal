@@ -65,13 +65,7 @@ function signal.mute(sig)
 	signal.on(sig, p);
 
 	return loop.fork(function ()
-		local ok, err = spcall(function ()
-			while true do p:read() end
-		end);
-
-		if ok then return end
-		if not errors.is(err, errors.canceled) then throw(err) end
-
+		repeat until catch(p.read, errors.canceled, p);
 		signal.off(sig, p);
 	end):daemon(true);
 end

@@ -39,7 +39,7 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 		end
 	end
 
-	local ok, func = errors.spcall(function ()
+	local err, func = errors.catch(function ()
 		local ast = syntax.parse(chunk, name, false);
 		ast = downgrade.walk_body(ast);
 		local str, map = stringify.all(ast);
@@ -52,13 +52,7 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 		end
 
 		return func;
-	end);
-	if not ok then
-		local errs = errors.allof(func, "tal.errors.syntax");
-		if #errs > 0 then return nil, errors.aggr(errs) end
-
-		errors.throw(func);
-	end
-
-	return func --[[@as function]];
+	end, "tal.errors.syntax");
+	if err then return nil, errors.aggr(errors.allof(func, "tal.errors.syntax")) end
+	return func;
 end

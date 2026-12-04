@@ -4,6 +4,7 @@ local ffi = require "nat.ffi";
 local objects = require "nat.utils.objects";
 local is = require "tal.is";
 local errors = require "tal.errors";
+local catch = errors.catch;
 
 --- @class tal.strtxt
 --- @field str tal.str
@@ -15,11 +16,8 @@ strtxt.chunksize = 8192;
 
 function strtxt:read(mode)
 	if type(mode) == "string" and (mode:sub(1, 1) == "l" or mode:sub(1, 1) == "L") then
-		local ok, res = pcall(self.str.readlineto, self.str, buffer.new(), mode:sub(2):byte());
-		if not ok then
-			if errors.is(res, errors.eof) then return nil end
-			error(res);
-		end
+		local err, res = catch(self.str.readlineto, errors.eof, self.str, buffer.new(), mode:sub(2):byte());
+		if err then return nil end
 
 		if mode:sub(1, 1) == "l" then
 			return res:get(#res - 1);
@@ -29,21 +27,15 @@ function strtxt:read(mode)
 	elseif mode == "a" then
 		return self.str:readto(buffer.new()):get();
 	elseif mode == "c" then
-		local ok, res = pcall(self.str.readto, self.str, buffer.new(), strtxt.chunksize);
-		if not ok then
-			if errors.is(res, errors.eof) then return nil end
-			error(res);
-		end
+		local err, res = catch(self.str.readto, errors.eof, self.str, buffer.new(), strtxt.chunksize);
+		if err then return nil end
 
 		if #res == 0 then return nil end
 		return res:get();
 	elseif type(mode) == "number" then
 		local buff = buffer.new();
-		local ok, n = pcall(self.str.fullread, self.str, buff:reserve(mode), mode);
-		if not ok then
-			if errors.is(n, errors.eof) then return nil end
-			error(n);
-		end
+		local err, n = catch(self.str.fullread, errors.eof, self.str, buff:reserve(mode), mode);
+		if err then return nil end
 
 		buff:commit(n);
 		return buff:get();

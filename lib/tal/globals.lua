@@ -35,6 +35,8 @@ throw = errors.throw;
 
 spcall = errors.spcall;
 sxpcall = errors.sxpcall;
+catch = errors.catch;
+ensure = errors.ensure;
 
 debug = require "tal.debug";
 table = require "tal.table";
