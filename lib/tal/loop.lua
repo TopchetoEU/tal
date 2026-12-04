@@ -248,4 +248,7 @@ function loop.cancel(th)
 	if cancel then cancel() end
 end
 
+debug.blacklist[await_fin_main] = true;
+debug.blacklist[await_fin_yield] = true;
+
 return loop;

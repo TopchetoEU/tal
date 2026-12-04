@@ -44,9 +44,6 @@ local debug = {
 --- @class debug.registry
 debug.registry = debug.getregistry();
 debug.blacklist = {
-	[pcall] = true,
-	[xpcall] = true,
-	[error] = true,
 	[package.require] = true,
 	[package.load] = true,
 	[package.search] = true,
