@@ -115,19 +115,24 @@ function fs.readdir(path)
 end
 
 --- @param path string
---- @param cb fun(path: string): false?
-function fs.recursedir(path, cb)
-	local function recurser(root, curr, cb)
-		if cb(curr) == false then return false end
+--- @return fun(stack: { root: string, [integer]: string }): string?, tal.io.stat?
+--- @return { root: string, [integer]: string }
+function fs.recursedir(path)
+	return function (stack)
+		while #stack > 0 do
+			local curr = table.remove(stack);
+			local stat = fs.stat(stack.root/curr);
 
-		if fs.stat(root/curr).type == "dir" then
-			for child in fs.readdir(root/curr) do
-				if recurser(root, curr/child, cb) == false then return false end
+			if stat and stat.type == "dir" then
+				-- TODO: do with opendir
+				for child in fs.readdir(stack.root/curr) do
+					table.insert(stack, curr/child);
+				end
 			end
-		end
-	end
 
-	return recurser(path, "", cb);
+			if stat then return curr, stat end
+		end
+	end, { root = path, "" };
 end
 
 --- @param src string
