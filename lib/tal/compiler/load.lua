@@ -5,6 +5,7 @@ local downgrade = require "tal.compiler.downgrade";
 local stringify = require "tal.compiler.stringify";
 local mapping = require "tal.debug.mapping";
 local errors = require "tal.errors";
+local buffer = require "string.buffer";
 
 local load_raw = load;
 
@@ -20,13 +21,13 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 	-- if not force_no_raw then return load_raw(chunk, name, mode, env, no_map) end
 
 	if type(chunk) == "function" then
-		local res = {};
+		local res = buffer.new();
 
 		for el in chunk do
-			table.insert(res, el);
+			res:put(el);
 		end
 
-		chunk = table.concat(res);
+		chunk = res:get();
 	end
 
 	if name == nil then name = chunk end
