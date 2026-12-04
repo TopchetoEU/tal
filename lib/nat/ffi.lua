@@ -78,20 +78,12 @@ for part in (os.getenv "FFI_ROOTS" or ""):gmatch "[^;]+" do
 	ffi.roots[#ffi.roots + 1] = part;
 end
 
--- if jit.os == "Windows" then
--- 	if not ffi.roots:find "C:\\Windows\\System32" then
--- 		ffi.roots:insert "C:\\Windows\\System32";
--- 	end
--- else
--- 	if not ffi.roots:find "/lib" then
--- 		ffi.roots:insert "/lib";
--- 	end
--- 	if not ffi.roots:find "/usr/lib" then
--- 		ffi.roots:insert "/usr/lib";
--- 	end
--- 	if not ffi.roots:find "/usr/local/lib" then
--- 		ffi.roots:insert "/usr/local/lib";
--- 	end
--- end
+if jit.os == "Windows" then
+	table.insert(ffi.roots, "C:\\Windows\\System32");
+else
+	table.insert(ffi.roots, "/lib");
+	table.insert(ffi.roots, "/usr/lib");
+	table.insert(ffi.roots, "/usr/local/lib");
+end
 
 return ffi;
