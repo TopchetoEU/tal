@@ -2,14 +2,18 @@
 
 local debug = require "tal.debug";
 local is = require "tal.is";
+local tag = require "tal.tag";
 
 --- @class tal.errors.traced: errbox
 --- @field why string
 --- @field trace debuginfo[]
 --- @field err any
+--- @field leaf? boolean
 local traced = {};
 traced.__index = traced;
 traced.__metatable = "tal.errors.traced";
+
+traced.leaf_tag = tag.new "tal.errors.leaf";
 
 function traced:__tostring()
 	local msg = tostring(self.err);
@@ -18,7 +22,7 @@ function traced:__tostring()
 	return msg .. "\n" .. self.why .. " " .. debug.traceback_from(self.trace);
 end
 function traced:errors()
-	return { self.err };
+	return { self.err, self.leaf and traced.leaf_tag or nil };
 end
 
 function traced:trim(cnt)

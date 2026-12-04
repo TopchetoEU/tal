@@ -115,14 +115,17 @@ function errors.assert(val, ...)
 	return val, ...;
 end
 
+local spcall_catch_tag = tag.new "tal.errors.spcall";
 local function spcall_fin(ok, ...)
 	if not ok then
-		local err = (...).err;
-		local stack = (...).stack;
+		if type(...) == "table" and (...)[spcall_catch_tag] then
+			local err = (...).err;
+			local stack = (...).stack;
 
-		if not stack then return false, ... end
-
-		return false, traced_err.new(err, nil, stack):trim(#debug.traceback_list(2, ""));
+			return false, traced_err.new(err, nil, stack):trim(#debug.traceback_list(2, ""));
+		else
+			return false, ...;
+		end
 	end
 
 	return ok, ...;
@@ -131,7 +134,11 @@ local function spcall_catch(err)
 	if err == "stack overflow" then return errors.nostack end
 	if err == "not enough memory" then return errors.nomem end
 
-	return { stack = debug.traceback_list(2), err = err };
+	if errors.is(err, traced_err.leaf_tag) then
+		return err;
+	end
+
+	return { [spcall_catch_tag] = true, stack = debug.traceback_list(2), err = err };
 end
 
 --- Calls the given function with xpcall and captures a stack trace on an error. It is returned alongside the unmodified error
