@@ -64,15 +64,15 @@ local entry_format = [[
 
 TALB_EXPORT int TALB_ENTRY_NAME(lua_State *ctx, int argc, const char **argv) {
 	int larg, lerrcb, i, ok;
-	lua_checkstack(ctx, argc + %d + 16);
+	lua_checkstack(ctx, argc + ${args_cnt:d} + 16);
 
 	lua_createtable(ctx, argc, 0);
-	%s
+	${ffi_static_calls}
 	lua_setfield(ctx, LUA_REGISTRYINDEX, "_FFI_STATIC");
 
 	/* Emit other requiref-s */
-	%s
-	%s;
+	${register_calls}
+	${map_loader_fn};
 
 	lua_createtable(ctx, argc, 0);
 	larg = lua_gettop(ctx);
@@ -80,16 +80,16 @@ TALB_EXPORT int TALB_ENTRY_NAME(lua_State *ctx, int argc, const char **argv) {
 	lua_pushvalue(ctx, larg);
 	lua_setglobal(ctx, "arg");
 
-	%s(ctx);
+	${err_handle_fn}(ctx);
 	lerrcb = lua_gettop(ctx);
-	%s(ctx);
+	${entry_fn}(ctx);
 
 	lua_pushinteger(ctx, 0);
 	lua_pushstring(ctx, argv[0]);
 	lua_settable(ctx, larg);
 
 	/* custom arguments */
-%s
+${args}
 
 	for (i = 1; i < argc; i++) {
 		lua_pushstring(ctx, argv[i]);
@@ -98,8 +98,8 @@ TALB_EXPORT int TALB_ENTRY_NAME(lua_State *ctx, int argc, const char **argv) {
 		lua_settable(ctx, larg);
 	}
 
-	ok = !lua_pcall(ctx, argc + %d - 1, 0, lerrcb);
-	if (!ok) fprintf(stderr, "lua error: %%s\n", lua_tostring(ctx, -1));
+	ok = !lua_pcall(ctx, argc + ${args_cnt:d} - 1, 0, lerrcb);
+	if (!ok) fprintf(stderr, "lua error: %s\n", lua_tostring(ctx, -1));
 
 	return ok;
 }
@@ -443,7 +443,7 @@ local function gen(ctx, out)
 
 		if #map_parts > 0 then
 			local map_src = [[
-				local mapping = require "tal.basic.debug.mapping";
+				local mapping = require "tal.debug.mapping";
 				local loc = require "tal.errors.loc";
 			]] .. table.concat(map_parts, "\n");
 			-- TODO: fix when less asleep
@@ -475,14 +475,16 @@ local function gen(ctx, out)
 			table.insert(args_str, ("\tlua_pushstring(ctx, %q);"):format(arg));
 		end
 
-		out.f:write(entry_format:format(
-			#args_str,
-			table.concat(ffi_static_calls, "\n\t"),
-			table.concat(register_calls, "\n\t\t"),
-			map_loader_call, passed["__err_handle"], passed[ctx.entries[1]],
-			table.concat(args_str, "\n"),
-			#args_str
-		));
+		out.f:write(entry_format:template {
+			args_cnt = #args_str,
+			ffi_static_calls = table.concat(ffi_static_calls, "\n\t"),
+			register_calls = table.concat(register_calls, "\n\t\t"),
+			map_loader_fn = map_loader_call,
+			err_handle_fn = passed["__err_handle"],
+			entry_fn = passed[ctx.entries[1]],
+			args = table.concat(args_str, "\n"),
+			-- #args_str
+		});
 
 		if ctx.main then
 			out.f:write(main_format);

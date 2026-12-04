@@ -12,7 +12,7 @@ Flags:
 
 <entry> - the name of a lua module to be bundled
 
---bootstrap <module> - specifies a module that starts tal. Defaults to "tal.bootstrap.entry", change this only if you know what you're doing
+--bootstrap <module> - specifies a module that starts tal. Defaults to "tal.cli._mklua_entry", change this only if you know what you're doing
 
 Modes:
 --gen (-G) - generate a single bundle that executes the entry
@@ -40,7 +40,7 @@ return function (...)
 	local argv = argp.new(...);
 
 	local mode = "gen";
-	local bootstrap = "tal.bootstrap.entry";
+	local bootstrap = "tal.cli._mklua_entry";
 	local compiler_cmd;
 	local lib_cmd = { "%" };
 	local output;
@@ -92,6 +92,9 @@ return function (...)
 					if output then
 						table.insert(compiler_cmd, "-o");
 						table.insert(compiler_cmd, output);
+					end
+					if debug then
+						table.insert(compiler_cmd, "-g");
 					end
 				elseif compiler == "mscv" then
 					compiler_cmd = { "cl", "/Tc", "-" };
