@@ -201,41 +201,51 @@ function debug.traceback(...)
 
 	lvl = sig.optnum(lvl, "lvl", 1) + 1;
 
-	local res = buffer.new();
-
 	if type(msg) == "string" then
-		res:put(msg, "\nstack traceback:");
+		if th then
+			return msg .. "\n" .. debug.traceback_from(debug.traceback_list(th, lvl + 1));
+		else
+			return msg .. "\n" .. debug.traceback_from(debug.traceback_list(lvl + 1));
+		end
 	elseif msg == nil then
-		res:put "stack traceback:";
+		if th then
+			return debug.traceback_from(debug.traceback_list(th, lvl + 1));
+		else
+			return debug.traceback_from(debug.traceback_list(lvl + 1));
+		end
 	else
 		return msg;
 	end
 
+end
+--- @return debuginfo[]
+function debug.traceback_list(...)
+	local th, lvl, mask = fix_args(...);
+	lvl = sig.optnum(lvl, "lvl", 1) + 1;
+	mask = sig.optstr(mask, "mask", nil);
+
+	local res = {};
+
 	while true do
 		local info;
 		if th then
-			info = debug.getinfo(th, lvl, "Snlf");
+			info = debug.getinfo(th, lvl, mask);
 		else
-			info = debug.getinfo(lvl, "Snlf");
+			info = debug.getinfo(lvl, mask);
 		end
 		if not info then break end
 
-		if not debug.blacklist[info.func] then
-			res:put("\n\t", debug.readabletrace(info) or "<internal>");
-
-			if info.istailcall then
-				res:put("\n\t(...tail calls)");
-			end
-		end
+		table.insert(res, info);
 
 		lvl = lvl + 1;
 	end
 
-	return tostring(res);
+	return res;
 end
---- @param list debuginfo
+--- @param list debuginfo[]
 function debug.traceback_from(list)
 	local res = buffer.new();
+	res:put("stack traceback:");
 
 	for i = 1, #list do
 		local info = list[i];
