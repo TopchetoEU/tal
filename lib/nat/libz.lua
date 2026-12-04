@@ -119,7 +119,7 @@ end
 ---
 --- @field zalloc ffi.cdata*
 --- @field zfree ffi.cdata*
-local zlib_stream = {}
+local zlib_stream = { [require "tal.package.strongtag"] = true }
 zlib_stream.__index = zlib_stream;
 zlib_stream.__metatable = "nat.libz.stream";
 local zlib_stream_type = ffi.metatype("z_stream", zlib_stream);
