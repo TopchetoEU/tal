@@ -63,19 +63,19 @@ function string:quotesh()
 end
 
 --- @param self string
---- @param args table<string, string>
+--- @param args table<string, any>
 function string:template(args)
 	local res = buffer.new(#self);
 
 	local f = 1;
 	while true do
-		local pat_f, pat_l = self:find("%b{}", f);
+		local pat_f, pat_l = self:find("%$%b{}", f);
 		if not pat_f then break end
 
 		res:put(self:sub(f, pat_f - 1));
 		f = pat_l + 1;
 
-		local pat = self:sub(pat_f + 1, pat_l - 1);
+		local pat = self:sub(pat_f + 2, pat_l - 1);
 
 		local name, fmt = pat, "s";
 		local colon_i = pat:find ":";
