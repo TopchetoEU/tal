@@ -74,8 +74,6 @@ ffi.cdef [[
 	int deflate(z_streamp strm, z_flush_type flush);
 ]];
 
-local zlib = { [require "tal.package.strongtag"] = true };
-
 --- @class nat.libz.inflate_opts
 --- @field format? "detect" | "zlib" | "gzip" | "raw"
 --- @field window? integer
