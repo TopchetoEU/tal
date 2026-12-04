@@ -120,16 +120,9 @@ local function spcall_fin(ok, ...)
 		local err = (...).err;
 		local stack = (...).stack;
 
-		if not stack then return false, err end
+		if not stack then return false, ... end
 
-		local n = 4;
-		while true do
-			if not debug.getinfo(n, "Snlf") then break end
-			table.remove(stack);
-			n = n + 1;
-		end
-
-		return false, traced_err.new(err, nil, debug.traceback_from(stack));
+		return false, traced_err.new(err, nil, stack):trim(#debug.traceback_list(2, ""));
 	end
 
 	return ok, ...;
@@ -138,20 +131,7 @@ local function spcall_catch(err)
 	if err == "stack overflow" then return errors.nostack end
 	if err == "not enough memory" then return errors.nomem end
 
-	local stack = {};
-	local i = 2;
-
-	while true do
-		local frame = debug.getinfo(i, "Snlf");
-		if not frame then break end
-
-		table.insert(stack, frame);
-		i = i + 1;
-	end
-
-	table.remove(stack, #stack - 1);
-
-	return { stack = stack, err = err };
+	return { stack = debug.traceback_list(2), err = err };
 end
 
 --- Calls the given function with xpcall and captures a stack trace on an error. It is returned alongside the unmodified error
@@ -161,7 +141,7 @@ function errors.spcall(f, ...)
 end
 --- Calls the given function with xpcall and captures a stack trace on an error. It is returned alongside the unmodified error
 --- @param f function
---- @param hnd fun(err: any): any, boolean The second boolean return, if true, doesn't emit a stack
+--- @param hnd fun(err: any): any, boolean? The second return value, if true, doesn't emit a stack
 function errors.sxpcall(f, hnd, ...)
 	return spcall_fin(xpcall(f, function (err)
 		local err, trace = hnd(err);
@@ -194,8 +174,15 @@ errors.notimpl = errors.msg "not implemented yet";
 errors.nomem = errors.msg "out of memory";
 errors.nostack = errors.msg "stack overflow";
 
-debug.blacklist[errors.throw] = true;
 debug.blacklist[errors.spcall] = true;
 debug.blacklist[errors.sxpcall] = true;
+debug.blacklist[errors.ensure] = true;
+debug.blacklist[errors.catch] = true;
+debug.blacklist[errors.throw] = true;
+debug.blacklist[xpcall] = true;
+debug.blacklist[pcall] = true;
+debug.blacklist[error] = true;
+debug.blacklist[spcall_fin] = true;
+debug.blacklist[spcall_catch] = true;
 
 return errors;
