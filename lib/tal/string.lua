@@ -1,8 +1,9 @@
 -- Pre-compiler module: Don't use non-standard syntax
 
 --- @diagnostic disable: duplicate-set-field
-local lex;
+local lex --[[ = require "tal.compiler.lex" ]];
 local path --[[ = require "tal.path"]];
+local buffer = require "string.buffer";
 local require_alt = require;
 
 --- @param self string
@@ -59,6 +60,35 @@ end
 --- @param self string
 function string:quotesh()
 	return "'" .. self:gsub("[*?~$&|;<>%(%)%[%]%{%}\\\'\"`%z\x01-\x1F]", "\\%1") .. "'";
+end
+
+--- @param self string
+--- @param args table<string, string>
+function string:template(args)
+	local res = buffer.new(#self);
+
+	local f = 1;
+	while true do
+		local pat_f, pat_l = self:find("%b{}", f);
+		if not pat_f then break end
+
+		res:put(self:sub(f, pat_f - 1));
+		f = pat_l + 1;
+
+		local pat = self:sub(pat_f + 1, pat_l - 1);
+
+		local name, fmt = pat, "s";
+		local colon_i = pat:find ":";
+		if colon_i then
+			name = pat:sub(1, colon_i - 1);
+			fmt = pat:sub(colon_i + 1);
+		end
+
+		res:put(("%" .. fmt):format(args[name]));
+	end
+
+	res:put(self:sub(f));
+	return res:get();
 end
 
 function string:__div(other)
