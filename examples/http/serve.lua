@@ -50,7 +50,7 @@ return function (serve_path)
 				error "interrutped";
 			end
 		end
-	end)
+	end):daemon(true);
 
 	if not serve_path then
 		print("Usage: http-serve.lua <path>");
