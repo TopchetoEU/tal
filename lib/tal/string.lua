@@ -84,7 +84,13 @@ function string:template(args)
 			fmt = pat:sub(colon_i + 1);
 		end
 
-		res:put(("%" .. fmt):format(args[name]));
+		local val = args[name];
+		if type(val) ~= "string" and val ~= nil and type(val.format) == "function" then
+			res:put(val:format(fmt));
+		else
+			res:put(("%" .. fmt):format(val));
+		end
+
 	end
 
 	res:put(self:sub(f));
