@@ -150,6 +150,55 @@ function errors.sxpcall(f, hnd, ...)
 	end, ...));
 end
 
+local catch_tag = tag.new "tal.errors.catch_tag";
+
+local function catch_fin(ok, ...)
+	if not ok then
+		local err = ...;
+		if err[catch_tag] then
+			return err[1];
+		else
+			errors.throw(err);
+		end
+	else
+		return nil, ...;
+	end
+end
+--- @param f function
+--- @param err any | any[] Checks with errors.is, if a table, also checks every element in its array component
+--- @return any? err If nil, function succeeded, otherwise an error occurred
+--- @return ...
+function errors.catch(f, err, ...)
+	return catch_fin(errors.sxpcall(f, function (curr_err)
+		if errors.is(curr_err, err) then
+			return { [catch_tag] = true, curr_err }, true;
+		end
+
+		if type(err) == "table" then
+			for i = 1, #err do
+				if errors.is(curr_err, err[i]) then
+					return { [catch_tag] = true, curr_err }, true;
+				end
+			end
+		end
+
+		return curr_err;
+	end, ...));
+end
+
+local function ensure_fin(fin, ok, ...)
+	fin();
+	if not ok then error((...)) end
+	return ...;
+end
+
+--- @param f function
+--- @param finalizer function
+--- @return ...
+function errors.ensure(f, finalizer, ...)
+	return ensure_fin(finalizer, spcall(f, ...));
+end
+
 errors.xpcall = xpcall;
 errors.pcall = pcall;
 
@@ -184,5 +233,7 @@ debug.blacklist[pcall] = true;
 debug.blacklist[error] = true;
 debug.blacklist[spcall_fin] = true;
 debug.blacklist[spcall_catch] = true;
+debug.blacklist[catch_fin] = true;
+debug.blacklist[ensure_fin] = true;
 
 return errors;
