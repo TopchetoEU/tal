@@ -1,4 +1,4 @@
-_TAL = "0.6.0-beta";
+_TAL = "0.6.1-beta";
 
 _G._ENV = _G;
 
