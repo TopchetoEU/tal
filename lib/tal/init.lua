@@ -148,12 +148,13 @@ end
 --- Creates a TAL global table
 --- @param tal_root? string The directory that contains the tal modules
 --- @param backend? tal._backend
+--- @param dst_env? table
 --- @return table
-return function (tal_root, backend)
+return function (tal_root, backend, dst_env)
 	local old_path = package.path;
 	local old_package = package;
 
-	local env = mkenv(getfenv());
+	local env = dst_env or mkenv(getfenv());
 
 	-- 1. load tal.package with the given root
 	if tal_root then
