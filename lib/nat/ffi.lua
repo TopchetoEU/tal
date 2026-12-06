@@ -49,6 +49,13 @@ function ffi.toptr(str)
 	return ptr, len;
 end
 
+function ffi.u64(val)
+	return ffi.cast("uint64_t", val);
+end
+function ffi.i64(val)
+	return ffi.cast("int64_t", val);
+end
+
 if jit.os == "Windows" then
 	ffi.path = pkgpath.override(
 		os.getenv "FFI_PATH",
