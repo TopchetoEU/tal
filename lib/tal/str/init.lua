@@ -335,6 +335,107 @@ function str:writeutf8(c, lax)
 	return self:write(buff, #data);
 end
 
+local u16_msb_factor = 0x100;
+local u32_msb_factor = 0x10000;
+
+local i8_offset = 0x100;
+local i16_offset = 0x10000;
+local i32_offset = 0x100000000;
+local i64_offset = 0x10000000000000000;
+
+local max_safe_int = 0x10000000000000;
+local min_safe_int = -0x10000000000000;
+
+--- @return integer
+function str:read_u8()
+	return self:readbyte();
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_u16(be)
+	if be then
+		return self:readbyte() * u16_msb_factor + self:readbyte();
+	else
+		return self:readbyte() + self:readbyte() * u16_msb_factor;
+	end
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_u32(be)
+	if be then
+		return self:read_u16(be) * u32_msb_factor + self:read_u16(be);
+	else
+		return self:read_u16(be) + self:read_u16(be) * u32_msb_factor;
+	end
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_u64(be)
+	if be then
+		return ffi.u64(self:read_u32(be)) << 32 | ffi.u64(self:read_u32(be));
+	else
+		return ffi.u64(self:read_u32(be)) | ffi.u64(self:read_u32(be)) << 32;
+	end
+end
+
+--- @return integer
+function str:read_i8()
+	local res = self:read_u8();
+	if res >= i8_offset then res = res - i8_offset end
+	return res;
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_i16(be)
+	local res = self:read_u16(be);
+	if res >= i16_offset then res = res - i16_offset end
+	return res;
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_i32(be)
+	local res = self:read_u32(be);
+	if res >= i32_offset then res = res - i32_offset end
+	return res;
+end
+--- @param be? boolean = false
+--- @return integer
+function str:read_i64(be)
+	local res = self:read_u32(be);
+	if res >= i64_offset then res = res - i64_offset end
+	if res >= min_safe_int and res <= max_safe_int then return tonumber(res) --[[@as integer]] end
+	return res;
+end
+
+--- @param be? boolean = false
+function str:read_f64(be)
+	local data = self:read_u64(be);
+
+	local sign = data >> 63 ~= 0;
+	local exp = tonumber((data >> 52) & 0x7FF);
+	local man = 1 + tonumber(data & 0xFFFFFFFFFFFFF) / 0x10000000000000;
+
+	local res;
+
+	if exp == 2047 then
+		if man == 1 then
+			res = 1/0;
+		else
+			res = -0/0;
+		end
+	elseif exp == 0 then
+		res = man - 1;
+	else
+		res = man * (2 ^ (exp - 1023));
+	end
+
+	if sign then
+		return -res;
+	else
+		return res;
+	end
+end
+
 --- Returns a function, which, when called, calls :read(buff, n)
 --- If :read throws errors.eof, the given function returns nil instead (to conform with the for-in protocol)
 --- @param buff ffi.cdata*
