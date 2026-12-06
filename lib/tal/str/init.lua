@@ -492,6 +492,11 @@ function str:seek(whence, pos)
 	if not self._seek then error "not supported" end
 	return self:_seek(whence or "cur", pos or 0);
 end
+--- @param pos integer
+function str:at(pos)
+	self:seek("set", pos);
+	return self;
+end
 --- @return tal.io.stat
 function str:stat()
 	if self._closed then error(errors.closed) end
