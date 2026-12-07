@@ -25,6 +25,7 @@ local function mkenv(env)
 			sub = env.string.sub,
 			rep = env.string.rep,
 			format = env.string.format,
+			reverse = env.string.reverse,
 
 			lower = env.string.lower,
 			upper = env.string.upper,
