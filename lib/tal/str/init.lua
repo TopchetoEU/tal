@@ -303,7 +303,7 @@ function str:readto(buff, n)
 				buff:commit(res_n);
 			until res_n == 0;
 		else
-			local res_n = self:read(buff:reserve(str.chunksize or n));
+			local res_n = self:read(buff:reserve(n or str.chunksize), n or str.chunksize);
 			buff:commit(res_n);
 		end
 		return buff;
