@@ -25,7 +25,7 @@ errors.aggr = aggr.new;
 --- @param full boolean?
 --- @param dst any[]
 local function err_all_impl(err, full, dst)
-	if type(err.errors) == "function" then
+	if type(err) == "table" and type(err.errors) == "function" then
 		if full then
 			table.insert(dst, err);
 		end
@@ -46,16 +46,6 @@ end
 function errors.all(err, full)
 	local res = {};
 	err_all_impl(err, full, res);
-	return res;
-end
---- @param errs any[]
---- @param full? boolean = false If true, includes errboxes as well
---- @return any[]
-function errors.flatten(errs, full)
-	local res = {};
-	for i = 1, #errs do
-		err_all_impl(errs[i], full, res);
-	end
 	return res;
 end
 --- @generic T
@@ -79,27 +69,21 @@ end
 --- @param val `T`
 --- @return T?
 function errors.firstof(err, val)
-	local res = errors.allof(err, val);
-	if #res <= 0 then return nil end
-	return res[1];
-end
---- @param a any
---- @param ... any
---- @return boolean
-function errors.is(a, ...)
-	local err_map = {};
-	local errs = errors.all(a, true);
-	for i = 1, #errs do
-		err_map[errs[i]] = true;
-	end
+	local raw = errors.all(err, true);
 
-	for j = 1, select("#", ...) do
-		if err_map[select(j, ...)] then
-			return true;
+	for i = 1, #raw do
+		if is(raw[i], val) then
+			return raw[i];
 		end
 	end
 
-	return false;
+	return nil;
+end
+--- @param err any
+--- @param val any
+--- @return boolean
+function errors.is(err, val)
+	return errors.firstof(err, val) ~= nil;
 end
 function errors.throw(e)
 	error(e, 0);
