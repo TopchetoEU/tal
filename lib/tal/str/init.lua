@@ -349,15 +349,17 @@ local min_safe_int = -0x10000000000000;
 
 --- @return integer
 function str:read_u8()
-	return self:readbyte();
+	local res = self:readbyte();
+	if res < 0 then res = res + 256 end
+	return res;
 end
 --- @param be? boolean = false
 --- @return integer
 function str:read_u16(be)
 	if be then
-		return self:readbyte() * u16_msb_factor + self:readbyte();
+		return self:read_u8() * u16_msb_factor + self:read_u8();
 	else
-		return self:readbyte() + self:readbyte() * u16_msb_factor;
+		return self:read_u8() + self:read_u8() * u16_msb_factor;
 	end
 end
 --- @param be? boolean = false
