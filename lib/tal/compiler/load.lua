@@ -54,6 +54,6 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 
 		return func;
 	end, "tal.errors.syntax");
-	if err then return nil, errors.aggr(errors.allof(func, "tal.errors.syntax")) end
+	if err then return nil, errors.aggr(errors.allof(err, "tal.errors.syntax")) end
 	return func;
 end
