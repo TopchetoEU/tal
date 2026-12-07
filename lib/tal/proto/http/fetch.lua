@@ -83,7 +83,7 @@ local function fetch(arg)
 
 	if parsed.scheme == "https" then
 		if arg.pool == false then
-			conn = ssl.new { backend = conn, owned = true, host = parsed.host };
+			conn = ssl.new { backend = conn:move(), host = parsed.host };
 		else
 			conn = (arg.pool or net_pool.fetch):ssl_begin(conn, parsed.host);
 		end

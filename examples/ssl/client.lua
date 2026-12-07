@@ -40,7 +40,7 @@ return function (...)
 		end
 	end
 
-	local conn = ssl.new { backend = net.connect(ip, port), owned = true, role = "client" }:to_text();
+	local conn = ssl.new { backend = net.connect(ip, port):move(), role = "client" }:to_text();
 
 	if not username then
 		io.stderr:write "Username: ";

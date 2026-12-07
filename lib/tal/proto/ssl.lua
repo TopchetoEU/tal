@@ -7,7 +7,6 @@ local errors = require "tal.errors";
 --- @class tal.proto.ssl_opts
 --- @field backend tal.str The stream over which to do TLS
 --- @field host? string For clients, name of the server we are connecting to
---- @field owned? boolean If set to true, closing the created stream will close the backend too
 --- @field role? "client" | "server" What role the TLS stream will have. By default client
 --- @field cert? string Certificate to use. Only for servers
 --- @field key? string Private key to use. Only for servers
@@ -17,8 +16,7 @@ local errors = require "tal.errors";
 --- @field bin nat.libssl.bio
 --- @field bout nat.libssl.bio
 ---
---- @field str tal.str
---- @field owned boolean
+--- @field backend tal.str
 ---
 --- @field reading boolean
 --- @field writting boolean
@@ -38,10 +36,10 @@ local function doread(self)
 
 	local ptr = ffi.new "char[8192]";
 
-	local n = ensure(self.str.read, function ()
+	local n = ensure(self.backend.read, function ()
 		self.reading = false;
 		self.cond:signal(true);
-	end, self.str, ptr, 8192);
+	end, self.backend, ptr, 8192);
 	--- @cast n integer
 
 	self.bin:write(n, ptr);
@@ -61,15 +59,15 @@ local function dowrite(self)
 	local buff = ffi.new "char[8192]";
 
 	while true do
-		if not self.str then error(errors.closed) end
+		if not self.backend then error(errors.closed) end
 
 		local n = self.bout:read(8192, buff);
 		if not n or n == 0 then break end
 
-		ensure(self.str.fullwrite, function ()
+		ensure(self.backend.fullwrite, function ()
 			self.writting = false;
 			self.cond:signal(true);
-		end, self.str, buff, n);
+		end, self.backend, buff, n);
 	end
 
 	self.writting = false;
@@ -125,15 +123,14 @@ function ssl_str:_flush()
 	dowrite(self);
 end
 function ssl_str:_close()
-	if not self.str then return end
-	if self.owned then self.str:close() end
+	if not self.backend then return end
+	self.backend:close();
 	self.cond:signal(true);
-	self.str = nil;
+	self.backend = nil;
 end
 
 --- @param opts tal.proto.ssl_opts
 function ssl_str.new(opts)
-	local owned = opts.owned or false;
 	local role = opts.role or "client";
 	local backend = opts.backend;
 
@@ -156,7 +153,7 @@ function ssl_str.new(opts)
 
 	return setmetatable({
 		hnd = hnd,
-		str = backend,
+		backend = backend,
 
 		reading = false,
 		writting = false,
@@ -164,8 +161,6 @@ function ssl_str.new(opts)
 
 		bin = bin,
 		bout = bout,
-
-		owned = owned,
 	}, ssl_str);
 end
 

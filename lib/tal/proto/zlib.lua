@@ -9,17 +9,14 @@ local zlib = {};
 
 --- @class tal.proto.zlib.inflate_opts: nat.libz.inflate_opts
 --- @field backend tal.str
---- @field owned boolean
 
 --- @class tal.proto.zlib.deflate_opts: nat.libz.deflate_opts
 --- @field backend tal.str
---- @field owned boolean
 
 --- @class tal.proto.zlib.conn_opts: tal.proto.zlib.deflate_opts, tal.proto.zlib.inflate_opts
 
 --- @class tal.proto.zlib.reader: tal.str
 --- @field _backend tal.str
---- @field _owned boolean
 --- @field _ptr nat.libz.stream
 --- @field _kind "inflate" | "deflate"
 --- @field _done boolean
@@ -65,22 +62,19 @@ function zlib.reader:_readto(dst)
 	until read_n == 0 and write_n == 0;
 end
 function zlib.reader:_close()
-	if self._owned then
-		self._backend:close();
-	end
+	self._backend:close();
 end
 --- @param backend tal.str
 --- @param stream nat.libz.stream
 --- @param kind string
-function zlib.reader.new(backend, stream, kind, owned)
-	return setmetatable({ _backend = backend, _ptr = stream, _kind = kind, _owned = owned }, zlib.reader);
+function zlib.reader.new(backend, stream, kind)
+	return setmetatable({ _backend = backend:ref(), _ptr = stream, _kind = kind }, zlib.reader);
 end
 
 --- @class tal.proto.zlib.writer: tal.str
 --- @field _backend tal.str
 --- @field _ptr nat.libz.stream
 --- @field _kind "inflate" | "deflate"
---- @field _owned boolean
 --- @field _done boolean
 zlib.writer = setmetatable({}, str);
 zlib.writer.__index = zlib.writer;
@@ -118,39 +112,40 @@ function zlib.writer:_close()
 		if eof then self._done = true end
 	end
 
-	if self._owned then
-		self._backend:close();
-	end
+	self._backend:close();
 end
 --- @param backend tal.str
 --- @param stream nat.libz.stream
 --- @param kind string
-function zlib.writer.new(backend, stream, kind, owned)
-	return setmetatable({ _backend = backend, _ptr = stream, _kind = kind, _owned = owned }, zlib.writer);
+function zlib.writer.new(backend, stream, kind)
+	return setmetatable({ _backend = backend:ref(), _ptr = stream, _kind = kind }, zlib.writer);
 end
 
 --- @param opts tal.proto.zlib.inflate_opts
 function zlib.inflate_reader(opts)
-	return zlib.reader.new(opts.backend, libz.new_inflate(opts), "inflate", opts.owned);
+	return zlib.reader.new(opts.backend, libz.new_inflate(opts), "inflate");
 end
 --- @param opts tal.proto.zlib.deflate_opts
 function zlib.deflate_reader(opts)
-	return zlib.reader.new(opts.backend, libz.new_deflate(opts), "deflate", opts.owned);
+	return zlib.reader.new(opts.backend, libz.new_deflate(opts), "deflate");
 end
 
 --- @param opts tal.proto.zlib.inflate_opts
 function zlib.inflate_writer(opts)
-	return zlib.writer.new(opts.backend, libz.new_inflate(opts), "inflate", opts.owned);
+	return zlib.writer.new(opts.backend, libz.new_inflate(opts), "inflate");
 end
 --- @param opts tal.proto.zlib.deflate_opts
 function zlib.deflate_writer(opts)
-	return zlib.writer.new(opts.backend, libz.new_deflate(opts), "deflate", opts.owned);
+	return zlib.writer.new(opts.backend, libz.new_deflate(opts), "deflate");
 end
 
 --- Creates a client that deflates written data and inflates read data
 --- @param opts tal.proto.zlib.conn_opts
 function zlib.conn(opts)
-	return cross.new(zlib.deflate_reader(opts), zlib.inflate_writer(opts));
+	return cross.new(
+		zlib.deflate_reader(opts):move(),
+		zlib.inflate_writer(opts):move()
+	);
 end
 
 return zlib;

@@ -82,7 +82,7 @@ return function (...)
 	for conn, conn_ip, conn_port in server:iter() do
 		loop.fork(function ()
 			print("Connection from " .. conn_ip .. ":" .. conn_port);
-			local sconn = ssl.new { backend = conn, owned = true, role = "server", key = key, cert = cert }:to_text();
+			local sconn = ssl.new { backend = conn:move(), role = "server", key = key, cert = cert }:to_text();
 			conns[sconn] = true;
 
 			local username;

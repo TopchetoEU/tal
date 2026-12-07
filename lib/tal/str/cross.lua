@@ -45,7 +45,7 @@ end
 --- @param r tal.str
 --- @param w tal.str
 function cross.new(r, w)
-	local res = setmetatable({ _r = r, _w = w }, cross);
+	local res = setmetatable({ _r = r:ref(), _w = w:ref() }, cross);
 
 	-- A bit of a hack, still will work tho
 	if not r._read then res._read = false end

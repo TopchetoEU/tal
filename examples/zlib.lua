@@ -3,11 +3,7 @@ local mem  = require "tal.str.mem";
 local fs   = require "tal.fs"
 
 local function compress(data, level)
-	local dst = mem.new();
-	local conn = zlib.deflate_writer { backend = dst, owned = false, format = "raw", level = level }:to_text();
-	conn:write(data);
-	conn:close();
-	return dst.data:tostring();
+	return zlib.deflate_reader { backend = mem.from(data):move(), format = "raw", level = level }:to_string();
 end
 return function (fname)
 	if fname == "--help" then

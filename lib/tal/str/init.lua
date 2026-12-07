@@ -26,6 +26,7 @@ local catch = errors.catch;
 
 --- @class tal.str: tal.str.backend
 --- @field _closed boolean
+--- @field _refs? integer
 --- @field _rstack tal.str.buffrange[]
 --- @field _wbuff? tal.str.buffrange
 --- @field _wbuffc? integer
@@ -520,8 +521,28 @@ function str:chown(uid, gid)
 	return self
 end
 
+-- Increases the stream's reference counter
+function str:ref()
+	self._refs = self._refs or 1;
+	self._refs = self._refs + 1;
+	return self;
+end
+-- Decreases the stream's reference counter without freeing
+-- Use this when passing the stream as an argument in another stream
+-- (alternatively, you can call :close() after you have created the parent stream,
+-- but that is not as ergonomic)
+function str:move()
+	self._refs = self._refs or 1;
+	self._refs = self._refs - 1;
+	return self;
+end
+-- Decreases the stream's reference counter, and if it hits zero, frees all resources
 function str:close()
 	if not self._closed then
+		self._refs = self._refs or 1;
+		self._refs = self._refs - 1;
+		if self._refs > 0 then return end
+
 		self:flush();
 		if self._close then self:_close() end
 	end
