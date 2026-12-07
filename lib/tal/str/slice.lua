@@ -35,6 +35,9 @@ function slice:_seek(whence, pos)
 
 	return self.ptr;
 end
+function slice:_close()
+	self.backend:close();
+end
 
 --- @param backend tal.str
 --- @param offset integer
