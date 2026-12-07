@@ -491,7 +491,16 @@ end
 --- @param whence? seekwhence
 --- @param pos? integer
 function str:seek(whence, pos)
+	whence = whence or "cur";
+	pos = pos or 0;
+
+	if not (whence == "cur" and pos == 0) then
+		-- TODO: don't wipe stack if seek is trivial
+		self._rstack = nil;
+	end
+
 	if self._closed then error(errors.closed) end
+	-- TODO: drain data with read for trivial seeks
 	if not self._seek then error "not supported" end
 	return self:_seek(whence or "cur", pos or 0);
 end
