@@ -1,5 +1,4 @@
 local debug = require "tal.debug";
-local errors = require "tal.errors";
 local ansi = require "tal.con.ansi";
 local no_ansi = require "tal.con.noansi";
 local is = require "tal.is";
@@ -214,7 +213,7 @@ local function stringify_int(obj, n, codes, passed, hit, max_line)
 	elseif kind == "cdata" then
 		return codes.kw .. tostring(obj) .. codes.reset, #tostring(obj);
 	else
-		error(errors.never);
+		return codes.ref .. "<invalid>", 9;
 	end
 end
 
