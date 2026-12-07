@@ -255,10 +255,12 @@ function str:readline(ptr, n, char)
 end
 
 --- Same as `readline`, but uses a `string.buffer` as a backend
----@param buff string.buffer
----@param char? integer = 0x0A
+--- @param buff string.buffer
+--- @param char? integer = 0x0A
 function str:readlineto(buff, char)
 	local eof = true;
+	local has = false;
+
 	repeat
 		local ptr, ptr_n = buff:reserve(str.chunksize);
 		local err, n, has_c = catch(self.readline, errors.eof, self, ptr, ptr_n, char or 0x0A);
@@ -266,12 +268,13 @@ function str:readlineto(buff, char)
 			if eof then error(errors.eof) end
 			break;
 		end
+		if has_c then has = true end
 
 		buff:commit(n);
 		eof = false;
 	until n == 0 or has_c;
 
-	return buff;
+	return buff, has;
 end
 --- Same as `read`, but reads to a `string.buffer`
 ---@param buff? string.buffer If nil, discards the data

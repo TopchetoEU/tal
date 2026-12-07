@@ -15,10 +15,10 @@ strtxt.chunksize = 8192;
 
 function strtxt:read(mode)
 	if type(mode) == "string" and (mode:sub(1, 1) == "l" or mode:sub(1, 1) == "L") then
-		local err, res = catch(self.str.readlineto, errors.eof, self.str, buffer.new(), mode:sub(2):byte());
+		local err, res, has_c = catch(self.str.readlineto, errors.eof, self.str, buffer.new(), mode:sub(2):byte());
 		if err then return nil end
 
-		if mode:sub(1, 1) == "l" then
+		if has_c and mode:sub(1, 1) == "l" then
 			return res:get(#res - 1);
 		else
 			return res:get();
