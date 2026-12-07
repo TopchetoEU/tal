@@ -354,7 +354,7 @@ return function (src)
 	if err then
 		local err = assert(errors.firstof(err, "tal.errors.syntax"));
 		err.loc = loc.from_src(src, err.loc.fname, err.loc.row);
-		throw(err);
+		error(err);
 	end
 
 	return res;
