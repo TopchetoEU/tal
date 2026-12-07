@@ -58,7 +58,7 @@ function net_pool:ssl_begin(conn, host)
 
 	if self._conns[literal].ssl then return conn end
 	local old = self._conns[literal].conn;
-	local new = ssl.new { backend = old:move(), host = host, role = "client" };
+	local new = ssl.new { backend = old, host = host, role = "client" };
 	self._conns[literal].conn = new;
 	self._conns[literal].ssl = true;
 

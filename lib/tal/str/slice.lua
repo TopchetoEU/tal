@@ -40,7 +40,7 @@ end
 --- @param offset integer
 --- @param size? integer
 function slice.new(backend, offset, size)
-	return setmetatable({ backend = backend:ref(), ptr = 0, offset = offset, size = size }, slice);
+	return setmetatable({ backend = backend, ptr = 0, offset = offset, size = size }, slice);
 end
 
 return slice;

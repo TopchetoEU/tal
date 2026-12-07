@@ -153,7 +153,7 @@ function ssl_str.new(opts)
 
 	return setmetatable({
 		hnd = hnd,
-		backend = backend:ref(),
+		backend = backend,
 
 		reading = false,
 		writting = false,

@@ -68,7 +68,7 @@ end
 --- @param stream nat.libz.stream
 --- @param kind string
 function zlib.reader.new(backend, stream, kind)
-	return setmetatable({ _backend = backend:ref(), _ptr = stream, _kind = kind }, zlib.reader);
+	return setmetatable({ _backend = backend, _ptr = stream, _kind = kind }, zlib.reader);
 end
 
 --- @class tal.proto.zlib.writer: tal.str
@@ -118,7 +118,7 @@ end
 --- @param stream nat.libz.stream
 --- @param kind string
 function zlib.writer.new(backend, stream, kind)
-	return setmetatable({ _backend = backend:ref(), _ptr = stream, _kind = kind }, zlib.writer);
+	return setmetatable({ _backend = backend, _ptr = stream, _kind = kind }, zlib.writer);
 end
 
 --- @param opts tal.proto.zlib.inflate_opts
@@ -143,8 +143,8 @@ end
 --- @param opts tal.proto.zlib.conn_opts
 function zlib.conn(opts)
 	return cross.new(
-		zlib.deflate_reader(opts):move(),
-		zlib.inflate_writer(opts):move()
+		zlib.deflate_reader(opts),
+		zlib.inflate_writer(opts)
 	);
 end
 
