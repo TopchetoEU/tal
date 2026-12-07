@@ -901,7 +901,7 @@ local map_stm_parsers = {
 	[OP_LOCAL] = function (ctx, i)
 		local j = i;
 
-		if ctx.toks[j]:is_op(OP_FUNCTION) then
+		if ctx.toks[j] and ctx.toks[j]:is_op(OP_FUNCTION) then
 			local name, func;
 
 			local def_start = syntax_loc(ctx, i);
