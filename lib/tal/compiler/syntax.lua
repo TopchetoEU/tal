@@ -1128,7 +1128,7 @@ function parse_stm(ctx, i)
 
 		return j, node.assign(syntax_loc(ctx, i),
 			{ target --[[@as node.assign_target]] },
-			{ node.op(syntax_loc(ctx, i), assign_op, target, val) }
+			{ node.op(syntax_loc(ctx, i), assign_op, target, node.paren(syntax_loc(ctx, i), val)) }
 		);
 	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
 		j = j + 1;
