@@ -50,6 +50,14 @@ local function mkenv(env)
 		},
 		os = {
 			getenv = env.os.getenv,
+			date = env.os.date,
+			time = env.os.time,
+			setlocale = env.os.setlocale,
+			tmpname = env.os.tmpname,
+			-- TODO: remove
+			rename = env.os.rename,
+			-- TODO: remove
+			exit = env.os.exit,
 		},
 		coroutine = {
 			running = env.coroutine.running,
