@@ -1,4 +1,4 @@
-#!/bin/env luajit
+#!/usr/bin/env luajit
 
 --- @type string
 local bin_dir = arg[0]:match "^(.-)[\\/]*[^\\/]+[\\/]*$" or error "invalid arg[0]";
