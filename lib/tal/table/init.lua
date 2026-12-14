@@ -166,4 +166,22 @@ function tablelib.islocked(self)
 	return meta and meta[tablelib.locktag] ~= nil;
 end
 
+--- @generic T: table
+--- @param self T
+--- @param src table
+--- @return T
+function tablelib.assign(self, src)
+	for k, v in pairs(src) do
+		self[k] = v;
+	end
+
+	return self;
+end
+--- @generic T: table
+--- @param self T
+--- @return T
+function tablelib.copy(self)
+	return tablelib.assign({}, self);
+end
+
 return tablelib;
