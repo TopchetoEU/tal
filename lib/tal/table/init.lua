@@ -71,6 +71,7 @@ end
 --- @param other table
 function tablelib.insertall(self, other)
 	table.move(other, 1, #other, #self + 1, self);
+	return self;
 end
 --- @param self table
 --- @param val any
