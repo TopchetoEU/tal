@@ -400,7 +400,7 @@ local req_type = ffi.metatype("struct yo_req", yaooi.req);
 local req_udata = field();
 local req_getres = field();
 
---- @param getres fun(): ...
+--- @param getres fun(err?: any): ...
 local function req_prep(req, getres)
 	req_getres:set(tonumber(ffi.cast("size_t", req)), getres);
 	return req;
@@ -473,9 +473,9 @@ function yaooi.queue:poll(deadline)
 	local req = preq[0];
 	local code = assert(tonumber(pcode[0]));
 	if code == 0 then
-		return req, true, req_getres:get(tonumber(ffi.cast("size_t", req)))();
+		return req, req_getres:get(tonumber(ffi.cast("size_t", req)))();
 	else
-		return req, false, toerr(code), code;
+		return req, req_getres:get(tonumber(ffi.cast("size_t", req)))(toerr(code));
 	end
 end
 --- @return nat.libyaooi.queue
@@ -539,12 +539,11 @@ end
 --- @return integer n
 function yaooi.fd:read(req, buff, n)
 	local pn = ffi.new("size_t[1]", n);
-	-- local new_buff = libc.malloc_gc(n);
-	-- ffi.copy(new_buff, buff, n);
 	local hnd = objects.add(buff);
-	return yo_sync_call(libyaooi.yoa_read, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_read, req_prep(req, function (err)
 		objects.del(hnd);
-		return tonumber(pn[0]);
+		if err then return false, err end
+		return true, tonumber(pn[0]);
 	end), self, buff, pn);
 end
 --- @param req nat.libyaooi.req
@@ -558,9 +557,10 @@ function yaooi.fd:write(req, buff, n)
 	-- local new_buff = libc.malloc_gc(n);
 	-- ffi.copy(new_buff, buff, n);
 	local hnd = objects.add(buff);
-	return yo_sync_call(libyaooi.yoa_write, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_write, req_prep(req, function (err)
 		objects.del(hnd);
-		return tonumber(pn[0]);
+		if err then return false, err end
+		return true, tonumber(pn[0]);
 	end), self, buff, pn);
 end
 --- @param req nat.libyaooi.req
@@ -575,9 +575,10 @@ function yaooi.fd:pread(req, offset, buff, n)
 	-- local new_buff = libc.malloc_gc(n);
 	-- ffi.copy(new_buff, buff, n);
 	local hnd = objects.add(buff);
-	return yo_sync_call(libyaooi.yoa_file_read, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_file_read, req_prep(req, function (err)
 		objects.del(hnd);
-		return tonumber(pn[0]);
+		if err then return false, err end
+		return true, tonumber(pn[0]);
 	end), self, buff, pn, offset);
 end
 --- @param req nat.libyaooi.req
@@ -592,9 +593,10 @@ function yaooi.fd:pwrite(req, offset, buff, n)
 	-- local new_buff = libc.malloc_gc(n);
 	-- ffi.copy(new_buff, buff, n);
 	local hnd = objects.add(buff);
-	return yo_sync_call(libyaooi.yoa_file_write, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_file_write, req_prep(req, function (err)
 		objects.del(hnd);
-		return tonumber(pn[0]);
+		if err then return false, err end
+		return true, tonumber(pn[0]);
 	end), self, buff, pn, offset);
 end
 
@@ -603,7 +605,10 @@ end
 --- @return boolean? ok
 --- @return true
 function yaooi.fd:sync(req)
-	return yo_sync_call(libyaooi.yoa_sync, req_prep(req, function () return true end), self);
+	return yo_sync_call(libyaooi.yoa_sync, req_prep(req, function (err)
+		if err then return false, err end
+		return true;
+	end), self);
 end
 --- @param req nat.libyaooi.req
 --- @return fun()? cancel
@@ -611,7 +616,9 @@ end
 --- @return tal.io.stat
 function yaooi.fd:stat(req)
 	local pres = ffi.new("yo_stat_t[1]");
-	return yo_sync_call(libyaooi.yoa_stat, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_stat, req_prep(req, function (err)
+		if err then return false, err end
+
 		local file_type = "file";
 		if pres[0].type == 1 then
 			file_type = "dir";
@@ -627,7 +634,7 @@ function yaooi.fd:stat(req)
 			file_type = "blk";
 		end
 
-		return {
+		return true, {
 			type = file_type,
 			mode = assert(tonumber(pres[0].mode)),
 			gid = assert(tonumber(pres[0].gid)),
@@ -683,7 +690,10 @@ local dir_type = ffi.metatype("struct yo_dir", yaooi.dir);
 --- @return fun()? cancel
 --- @return boolean? ok
 function yaooi.dir.new(req, path, mode)
-	return yo_sync_call(libyaooi.yoa_dir_new, req_prep(req, function () end), path, mode);
+	return yo_sync_call(libyaooi.yoa_dir_new, req_prep(req, function (err)
+		if err then return false, err end
+		return true;
+	end), path, mode);
 end
 --- @param path string
 --- @return nat.libyaooi.dir dir
@@ -698,11 +708,12 @@ end
 --- @return string name
 function yaooi.dir:next(req)
 	local pres = ffi.new "char*[1]";
-	return yo_sync_call(libyaooi.yoa_dir_next, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_dir_next, req_prep(req, function (err)
+		if err then return false, err end
 		if pres[0] == libc.NULL then
-			return nil;
+			return true, nil;
 		else
-			return ffi.string(pres[0]);
+			return true, ffi.string(pres[0]);
 		end
 	end), self, pres);
 end
@@ -777,12 +788,13 @@ function yaooi.proc:wait(req)
 	local pcode = ffi.new "int[1]";
 	local psig = ffi.new "int[1]";
 
-	return yo_sync_call(libyaooi.yoa_proc_wait, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_proc_wait, req_prep(req, function (err)
+		if err then return false, err end
 		local code, sig = pcode[0], psig[0];
 
-		if sig >= 0 then return sig end
-		if code >= 0 then return -code end
-		return "int";
+		if sig >= 0 then return true, sig end
+		if code >= 0 then return true, -code end
+		return false, "illegal wait resolution";
 	end), self, pcode, psig);
 end
 function yaooi.proc:disown()
@@ -858,7 +870,10 @@ end
 --- @return boolean? ok
 --- @return integer n
 function yaooi.file_symlink(req, src, dst)
-	return yo_sync_call(libyaooi.yoa_file_symlink, req_prep(req, function () return true end), src, dst);
+	return yo_sync_call(libyaooi.yoa_file_symlink, req_prep(req, function (err)
+		if err then return false, err end
+		return true;
+	end), src, dst);
 end
 --- @param req nat.libyaooi.req
 --- @param src string
@@ -867,7 +882,10 @@ end
 --- @return boolean? ok
 --- @return integer n
 function yaooi.file_hardlink(req, src, dst)
-	return yo_sync_call(libyaooi.yoa_file_hardlink, req_prep(req, function () return true end), src, dst);
+	return yo_sync_call(libyaooi.yoa_file_hardlink, req_prep(req, function (err)
+		if err then return false, err end
+		return true;
+	end), src, dst);
 end
 --- @param req nat.libyaooi.req
 --- @param path string
@@ -876,10 +894,11 @@ end
 --- @return integer n
 function yaooi.file_readlink(req, path)
 	local pres = ffi.new "char*[1]";
-	return yo_sync_call(libyaooi.yoa_file_readlink, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_file_readlink, req_prep(req, function (err)
+		if err then return false, err end
 		local res = ffi.string(pres[0], libc.strlen(pres[0]));
 		libc.free(pres[0]);
-		return res;
+		return true, res;
 	end), path, pres);
 end
 --- @param req nat.libyaooi.req
@@ -888,7 +907,10 @@ end
 --- @return boolean? ok
 --- @return integer n
 function yaooi.file_remove(req, path)
-	return yo_sync_call(libyaooi.yoa_file_remove, req_prep(req, function () return true end), path);
+	return yo_sync_call(libyaooi.yoa_file_remove, req_prep(req, function (err)
+		if err then return false, err end
+		return true;
+	end), path);
 end
 
 --- @param addr string
@@ -927,8 +949,9 @@ function yaooi.socket_accept(req, fd)
 	local paddr = ffi.new "yo_addr_t[1]";
 	local pport = ffi.new "uint16_t[1]";
 
-	return yo_sync_call(libyaooi.yoa_socket_accept, req_prep(req, function ()
-		return pclient[0], addrstr(paddr[0]), assert(tonumber(pport[0]));
+	return yo_sync_call(libyaooi.yoa_socket_accept, req_prep(req, function (err)
+		if err then return false, err end
+		return true, pclient[0], addrstr(paddr[0]), assert(tonumber(pport[0]));
 	end), fd, pclient, paddr, pport);
 end
 --- @param req nat.libyaooi.req
@@ -954,7 +977,10 @@ function yaooi.socket_connect(req, addr, port, prot)
 	local real_addr = addrparse(addr);
 	local pres = ffi.new "yo_fd_t[1]";
 
-	return yo_sync_call(libyaooi.yoa_socket_connect, req_prep(req, function () return pres[0] end), pres, real_prot, real_addr, port);
+	return yo_sync_call(libyaooi.yoa_socket_connect, req_prep(req, function (err)
+		if err then return false, err end
+		return true, pres[0];
+	end), pres, real_prot, real_addr, port);
 end
 
 --- @param req nat.libyaooi.req
@@ -982,7 +1008,9 @@ function yaooi.dns_getaddrinfo(req, name, flags)
 	end
 
 	local pres = ffi.new "yo_addrinfo_t[1]";
-	return yo_sync_call(libyaooi.yoa_dns_getaddrinfo, req_prep(req, function ()
+	return yo_sync_call(libyaooi.yoa_dns_getaddrinfo, req_prep(req, function (err)
+		if err then return false, err end
+
 		local res = {};
 
 		for i = 1, assert(tonumber(pres[0].n)) do
@@ -990,7 +1018,7 @@ function yaooi.dns_getaddrinfo(req, name, flags)
 		end
 
 		libc.free(pres[0]);
-		return res;
+		return true, res;
 	end), pres, name, real_flags);
 end
 
@@ -1012,7 +1040,10 @@ end
 --- @return integer sig
 function yaooi.sig_wait(req)
 	local pres = ffi.new "yo_signo_t[1]";
-	return yo_sync_call(libyaooi.yoa_sig_wait, req_prep(req, function () return tonumber(pres[0]) end), pres);
+	return yo_sync_call(libyaooi.yoa_sig_wait, req_prep(req, function (err)
+		if err then return false, err end
+		return true, tonumber(pres[0]);
+	end), pres);
 end
 
 --- @param name string
