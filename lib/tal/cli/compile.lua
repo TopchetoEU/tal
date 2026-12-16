@@ -14,22 +14,28 @@ Syntax: ...options ...src[:dst]
 <src:dst>: Emits a .ljc file in `dst` for each file in `src`. If `src` is a file, just emits the bytecode in `dst`
 ]];
 
---- @param src string
---- @param dst? string
+--- @param src tal.path
+--- @param dst? tal.path
 local function compile(src, dst, strip)
 	if fs.stat(src).type == "dir" then
 		dst = dst or src;
 
 		for child, stat in fs.recursedir(src) do
+			local ext;
+			child.segs[#child.segs], ext = child:splitname();
+
 			if stat.type == "dir" then
 				fs.mkdirs(dst/child, "775");
-			elseif child:find "%.lua$" then
-				compile(src/child, dst/child:gsub("%.lua$", ".ljc"), strip);
+			elseif ext == "lua" then
+				child.segs[#child.segs] = child.segs[#child.segs] .. ".ljc";
+				compile(src:dup()/child, dst:dup()/child, strip);
 			end
 		end
 	else
 		if not dst then
-			dst = (src:match "^(.*)%.lua$" or src) .. ".ljc";
+			local name, ext = src:splitname();
+			dst = src:dup();
+			dst.segs[#dst.segs] = name .. ".ljc";
 		end
 
 		local func = assert(loadfile(src));
