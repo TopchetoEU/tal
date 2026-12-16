@@ -1,6 +1,7 @@
 local loop = require "tal.loop";
 local collected = require "tal.table.collected";
 local errors = require "tal.errors";
+local path = require "tal.os.path";
 
 --- @class tal.fs.dir
 --- @field hnd tal._backend.dir
@@ -9,14 +10,14 @@ local dir = {};
 dir.__index = dir;
 dir.__metatable = "tal.fs.dir";
 
---- @return string
+--- @return tal.path
 function dir:read()
 	if self.closed then error(errors.closed) end
-	return loop.await(self.hnd:next(coroutine.running()));
+	return path.parse(loop.await(self.hnd:next(coroutine.running())));
 end
 function dir:iter()
 	--- @param self tal.fs.dir
-	--- @return string?
+	--- @return tal.path?
 	return function (self)
 		local err, res = errors.catch(self.read, errors.eof, self);
 		if err then

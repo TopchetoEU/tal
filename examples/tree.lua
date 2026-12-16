@@ -2,6 +2,7 @@
 -- Most of the complexity comes from the pretty-printing part
 
 local fs = require "tal.fs";
+local p = require "tal.os.path";
 
 -- local f = assert(io.open("test.txt", "w"));
 local rawf = fs.stdout;
@@ -17,7 +18,7 @@ local function list(dir_path, line, ...)
 	end
 
 	for i = 1, #children do
-		local child_path = dir_path .. "/" .. children[i];
+		local child_path = dir_path:dup()/children[i];
 
 		for i = select("#", ...), 1, -1 do
 			f:write((select(i, ...)));
@@ -36,6 +37,8 @@ end
 return function (path)
 	rawf:setwbuff(nil, 1 << 10);
 	f = rawf:to_text();
+
+	path = p.parse(path);
 
 	if path == nil then
 		print "Usage: tree.lua <path>";

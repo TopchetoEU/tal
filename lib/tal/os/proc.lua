@@ -1,10 +1,11 @@
 local loop = require "tal.loop";
-local path = require "tal.path";
+local path = require "tal.os.path";
 local backend = require "tal._backend";
 local collected = require "tal.table.collected";
 local str = require "tal.str";
 local impl_str = require "tal.fs.str";
 local errors = require "tal.errors";
+local fs = require "tal.fs";
 
 --- @class tal.os.proc
 --- @field _fd tal._backend.process
@@ -130,11 +131,9 @@ function proc.new(opts)
 	if opts.path and not opts.argv[1]:find "[/\\%.]" then
 		--- @diagnostic disable-next-line: param-type-mismatch
 		for part in opts.path:split ";" do
-			local filename = path.join(part, opts.argv[1]);
-			local f = io.open(path.join(part, opts.argv[1]), "r");
-			if f then
-				f:close();
-				opts.argv[1] = filename;
+			local filename = path.parse(part)/opts.argv[1];
+			if fs.stat(filename, "s").type == "file" then
+				opts.argv[1] = tostring(filename);
 				break;
 			end
 		end

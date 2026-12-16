@@ -1,4 +1,4 @@
-local path = require "tal.path";
+local path = require "tal.os.path";
 local argp = require "tal.argp";
 
 local bundle = require "tal.cli.bundle";
@@ -161,7 +161,7 @@ function cli.main(...)
 				error("unknown option " .. arg);
 			end
 		else
-			file = arg;
+			file = path.parse(arg);
 			args = { argv:poprest() };
 			any = true;
 		end
@@ -196,7 +196,7 @@ function cli.main(...)
 			mod(table.unpack(args));
 		end
 	elseif file then
-		local root = path.dirname(file);
+		local root = file:dirname();
 		table.insert(package.roots, root);
 
 		local src;

@@ -5,8 +5,9 @@ local impl_dir = require "tal.fs.dir";
 local str = require "tal.str";
 local sig = require "tal.sig";
 local loop = require "tal.loop";
-local p = require "tal.path";
+local p = require "tal.os.path";
 local is = require "tal.is";
+local path = require "tal.os.path"
 
 local fs = {};
 
@@ -41,30 +42,34 @@ fs.stdout:setwbuff(nil, str.chunksize, 0x0A);
 function fs.openfd(fd, owned)
 	return impl_str.new(_backend:openfd(fd, owned));
 end
---- @param path string
---- @param flags tal.fs.open_flags
+--- @param path string | tal.path
+--- @param flags? tal.fs.open_flags
 --- @param ... integer | string
 --- @return tal.str
 function fs.open(path, flags, ...)
-	local fd = loop.await(_backend:open(coroutine.running(), path, flags, str.parsechmod(...)));
+	path = sig.path(path, "path");
+	flags = sig.optstr(flags, "flags", "r");
+
+	local fd = loop.await(_backend:open(coroutine.running(), tostring(path), flags, str.parsechmod(438, ...)));
 	local append = flags:find "a";
 	return impl_file.new(fd, append and true or false); -- TODO: detect seekability of files
 end
---- @param path string
+--- @param path string | tal.path
 --- @param ... string | integer
 function fs.chmod(path, ...)
+	path = sig.path(path, "path");
 	fs.open(path, "s"):chmod(...):close();
 end
---- @param path string
+--- @param path string | tal.path
 --- @param uid integer
 --- @param gid integer
 function fs.chown(path, uid, gid)
+	path = sig.path(path, "path");
 	fs.open(path, "s"):chown(uid, gid):close();
 end
---- @param path string
+--- @param path string | tal.path
 function fs.stat(path)
-	path = sig.str(path, "path");
-
+	path = sig.path(path, "path");
 	local ok, fd = pcall(fs.open, path, "ls");
 	if not ok then return nil, fd --[[@as string]] end
 
@@ -73,92 +78,99 @@ function fs.stat(path)
 
 	return res;
 end
---- @param path string
+--- @param path string | tal.path
 function fs.astat(path)
-	path = sig.str(path, "path");
+	path = sig.path(path, "path");
 	local f = fs.open(path, "ls");
 	local res = f:stat();
 	f:close();
 	return res;
 end
 
---- @param path string
+--- @param path string | tal.path
 --- @param ... integer | string mode
 function fs.mkdir(path, ...)
-	path = sig.str(path, "path");
-	loop.await(_backend:mkdir(coroutine.running(), path, str.parsechmod(...)));
+	path = sig.path(path, "path");
+	loop.await(_backend:mkdir(coroutine.running(), tostring(path), str.parsechmod(511, ...)));
 end
---- @param path string
+--- @param path string | tal.path
 --- @param ... integer | string mode
 function fs.mkdirs(path, ...)
-	path = sig.str(path, "path");
+	path = sig.path(path, "path");
 	local mode = ... and str.parsechmod(...) or 511;
 
-	local segs, root = p.split(p.cwd(fs.path "cwd", path));
-	local res = {};
+	local path = fs.path "cwd":cwd(path);
+	local segs = path.segs;
+	path.segs = {};
 
-	for i = 1, #segs do
-		table.insert(res, segs[i]);
-		pcall(fs.mkdir, p.stringify(res, root, false), mode);
+	for i = 1, #path.segs do
+		table.insert(path.segs, segs[i]);
+		pcall(fs.mkdir, path, mode);
 	end
 end
---- @param path string
+--- @param path string | tal.path
 function fs.opendir(path)
-	path = sig.str(path, "path");
-
-	local fd = loop.await(_backend:opendir(coroutine.running(), path));
+	path = sig.path(path, "path");
+	local fd = loop.await(_backend:opendir(coroutine.running(), tostring(path)));
 	return impl_dir.new(fd);
 end
+--- @param path string | tal.path
 function fs.readdir(path)
-	path = sig.str(path, "path");
 	return assert(fs.opendir(path)):iter();
 end
 
---- @param path string
---- @return fun(stack: { root: string, [integer]: string }): string?, tal.io.stat?
---- @return { root: string, [integer]: string }
+--- @param path string | tal.path
+--- @return fun(stack: { root: tal.path, [integer]: tal.path }): tal.path?, tal.io.stat?
+--- @return { root: tal.path, [integer]: tal.path }
 function fs.recursedir(path)
+	path = sig.path(path, "path");
 	return function (stack)
 		while #stack > 0 do
 			local curr = table.remove(stack);
-			local stat = fs.stat(stack.root/curr);
+			local stat = fs.stat(stack.root:dup()/curr);
 
 			if stat and stat.type == "dir" then
 				-- TODO: do with opendir
-				for child in fs.readdir(stack.root/curr) do
-					table.insert(stack, curr/child);
+				for child in fs.readdir(stack.root:dup()/curr) do
+					table.insert(stack, curr:dup()/child);
 				end
 			end
 
 			if stat then return curr, stat end
 		end
-	end, { root = path, "" };
+	end, { root = path, p.parse "." };
 end
 
---- @param src string
---- @param dst string
+--- @param src string | tal.path
+--- @param dst string | tal.path
 --- @return true?, string?
 function fs.symlink(src, dst)
-	loop.await(_backend:symlink((coroutine.running()), src, dst));
+	src = sig.path(src, "src");
+	dst = sig.path(dst, "dst");
+	loop.await(_backend:symlink((coroutine.running()), tostring(src), tostring(dst)));
 end
---- @param src string
---- @param dst string
+--- @param src string | tal.path
+--- @param dst string | tal.path
 function fs.hardlink(src, dst)
-	loop.await(_backend:hardlink((coroutine.running()), src, dst));
+	src = sig.path(src, "src");
+	dst = sig.path(dst, "dst");
+	loop.await(_backend:hardlink((coroutine.running()), tostring(src), tostring(dst)));
 end
---- @param path string
+--- @param path string | tal.path
 function fs.readlink(path)
-	return loop.await(_backend:readlink((coroutine.running()), path));
+	path = sig.path(path, "path");
+	return loop.await(_backend:readlink((coroutine.running()), tostring(path)));
 end
---- @param path string
+--- @param path string | tal.path
 function fs.remove(path)
-	loop.await(_backend:remove((coroutine.running()), path));
+	path = sig.path(path, "path");
+	loop.await(_backend:remove((coroutine.running()), tostring(path)));
 end
 
 --- @param type? tal.os.fs.path = "cwd"
 function fs.path(type)
 	type = sig.str(type, "type");
-	return _backend:getpath(type or "cwd");
+	return path.parse(_backend:getpath(type or "cwd"));
 end
 
 --- @param fd? tal.str

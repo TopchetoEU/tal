@@ -2,7 +2,6 @@
 
 --- @diagnostic disable: duplicate-set-field
 local lex --[[ = require "tal.compiler.lex" ]];
-local path --[[ = require "tal.path"]];
 local buffer = require "string.buffer";
 local require_alt = require;
 
@@ -95,11 +94,6 @@ function string:template(args)
 
 	res:put(self:sub(f));
 	return res:get();
-end
-
-function string:__div(other)
-	path = path or require_alt "tal.path";
-	return path.join(self, other);
 end
 
 string.__index = string;

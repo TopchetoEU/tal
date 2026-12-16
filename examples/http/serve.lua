@@ -4,7 +4,7 @@
 -- - The code, as low level as it may be, is concise, for what it does
 
 local loop = require "tal.loop";
-local path = require "tal.path";
+local path = require "tal.os.path";
 local pipe = require "tal.sync.pipe"
 
 local fs = require "tal.fs";
@@ -18,19 +18,21 @@ local headers = require "tal.proto.http.headers";
 local url = require "tal.path.url";
 
 local function send_dir(conn, get_path, file_path)
+	local p = path.parse(get_path);
+
 	local res_f = http.write_res(conn, {
 		code = 200,
 		headers = headers.of { ["Content-Type"] = "text/html" }
 	}, true):to_text();
 
 	res_f:write("<!DOCTYPE html>\n");
-	res_f:write("File contents of " .. get_path .. ":<ul>");
+	res_f:write("File contents of ", tostring(p), ":<ul>");
 
 	res_f:write("<li><a href=\"./\">.</a></li>\n");
 	res_f:write("<li><a href=\"../\">..</a></li>\n");
 
 	for el in fs.readdir(file_path) do
-		res_f:write("<li><a href=\"" .. (get_path .. "/"):gsub("//", "/") .. el .. "\">" .. el .. "</a></li>\n");
+		res_f:write("<li><a href=\"", tostring(p:dup()/el), "\">", tostring(el), "</a></li>\n");
 	end
 
 	res_f:close();
@@ -40,6 +42,8 @@ local function send_not_found(conn)
 end
 
 return function (serve_path)
+	serve_path = path.parse(serve_path);
+
 	local spipe = pipe.new();
 	signal.on("INT", spipe);
 	signal.mute "BADPIPE";
@@ -67,12 +71,12 @@ return function (serve_path)
 
 				if req.method ~= "GET" then return respond(conn, 405) end
 
-				req.path = url.parse_path(req.path);
+				req.path = url.parse_path(req.path):tostring();
 				print("GET", req.path);
 
-				local file_path = path.chroot(serve_path, req.path);
+				local file_path = serve_path:dup():chroot(req.path);
 
-				local ok, f = pcall(fs.open, file_path, "r");
+				local ok, f = pcall(fs.open, file_path);
 				if not ok then return send_not_found(conn) end
 
 				local stat = f:stat();

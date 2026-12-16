@@ -8,7 +8,7 @@ local time = require "tal.os.time";
 local net_pool = require "tal.os.net_pool";
 
 --- @class tal.proto.http.fetch_opts
---- @field url string
+--- @field url string | tal.path.url
 --- @field method? "GET" | "POST" | "PUT" | "DELETE" | string
 --- @field headers? tal.proto.http.headers | table<string, string| string[]>
 --- @field body? string | tal.str | fun(): string?
@@ -46,7 +46,7 @@ local function fetch(arg)
 	if not arg.waitfn then arg.waitfn = time.sleep end
 	if arg.max_depth and arg.max_depth <= 0 then error "too many attempts or redirect recursion too deep" end
 
-	local parsed = url.parse(arg.url);
+	local parsed = sig.path(arg.url, "arg.url", url);
 	if not parsed.scheme then sig.error("arg.url", "scheme must be specified") end
 	if
 		parsed.scheme ~= "http" and
@@ -54,8 +54,6 @@ local function fetch(arg)
 	then sig.error("arg.url", "only http and https supported") end
 	if not parsed.host then sig.error("arg.url", "host must be specified") end
 	if parsed.username or parsed.password then sig.error("arg.url", "username and password not supported") end
-
-	if parsed.path == "" then parsed.path = "/" end
 
 	if not arg.headers then
 		arg.headers = headers.new();
@@ -91,7 +89,7 @@ local function fetch(arg)
 
 	local body_out = http.write_req(conn, {
 		method = arg.method or "GET",
-		path = url.stringify { path = parsed.path, params = parsed.params },
+		path = url.tostring { segs = parsed.segs, params = parsed.params },
 		headers = arg.headers,
 	}, arg.body ~= nil);
 
@@ -123,7 +121,7 @@ local function fetch(arg)
 			res.body:close();
 
 			arg.max_depth -= 1;
-			arg.url = url.stringify(url.navigate(parsed, location));
+			arg.url = parsed:cwd(location);
 			return fetch(arg);
 		end
 	end

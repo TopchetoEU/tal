@@ -1,5 +1,6 @@
 -- Pre-compiler module: Don't use non-standard syntax
 
+local def_path_class = require "tal.os.path";
 local sig = {};
 
 --- @class tal.sig.err
@@ -119,5 +120,44 @@ function sig.opttab(val, i, def)
 	if type(val) ~= "table" then return sig.error_type(val, i, "table") end
 	return val;
 end
+
+--- @generic T: tal.path
+--- @param val string | T
+--- @param i integer | string
+--- @param path_class? { parse: (fun(raw: string): T), __metatable: string }
+--- @return T
+--- @overload fun(val: string | tal.path, i: integer | string): tal.path
+function sig.path(val, i, path_class)
+	path_class = path_class or def_path_class;
+
+	if type(val) == "string" then
+		return path_class.parse(val);
+	elseif is(val, path_class) then
+		return val;
+	else
+		return sig.error_type(val, i, path_class.__metatable);
+	end
+end
+--- @generic T: tal.path
+--- @param val string | T
+--- @param i integer | string
+--- @param def? T
+--- @param path_class? { parse: (fun(raw: string): T), __metatable: string }
+--- @return T
+--- @overload fun(val: string | tal.path, i: integer | string, def: tal.path): tal.path
+function sig.optpath(val, i, def, path_class)
+	path_class = path_class or def_path_class;
+
+	if val == nil then
+		return def
+	elseif type(val) == "string" then
+		return path_class.parse(val);
+	elseif is(val, path_class) then
+		return val;
+	else
+		return sig.error_type(val, i, path_class.__metatable);
+	end
+end
+
 
 return sig;

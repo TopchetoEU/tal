@@ -1,6 +1,7 @@
 local zlib = require "tal.proto.zlib";
-local mem  = require "tal.str.mem";
-local fs   = require "tal.fs"
+local mem = require "tal.str.mem";
+local fs = require "tal.fs";
+local path = require "tal.os.path";
 
 local function compress(data, level)
 	return zlib.deflate_reader { backend = mem.from(data), format = "raw", level = level }:to_string();
@@ -14,7 +15,8 @@ return function (fname)
 	if fname == "-" then
 		data = io.stdin:read "a";
 	else
-		data = fs.open(fname, "r"):to_string();
+		fname = path.parse(fname);
+		data = fs.open(fname):to_string();
 	end
 
 	print "LVL %      IN           OUT";

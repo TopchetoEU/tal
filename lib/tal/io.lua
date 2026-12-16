@@ -28,7 +28,7 @@ io.stdin = fs.stdin:to_text();
 io.stdout = fs.stdout:to_text();
 io.stderr = fs.stderr:to_text();
 
---- @param path string
+--- @param path string | tal.path
 --- @param mode? openmode
 --- @return tal.strtxt?
 --- @return string? err

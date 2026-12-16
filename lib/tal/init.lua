@@ -193,7 +193,7 @@ return function (tal_root, backend, dst_env)
 
 	package.loadfunc = require "tal.compiler.load";
 	package.pcallfunc = require "tal.errors".spcall;
-	require "tal.package.path".rep = require "tal.path".sep;
+	require "tal.package.path".rep = require "tal.os.path".sep;
 
 	-- 4. fixup ffi's path
 	local ffi = require "nat.ffi";
@@ -201,7 +201,7 @@ return function (tal_root, backend, dst_env)
 	-- 5. now that we have ffi, we can fix the root path to an absolute path
 	if tal_root then
 		local cwd = require "tal._backend":getpath "cwd";
-		tal_root = require "tal.path".cwd(cwd, tal_root);
+		tal_root = require "tal.os.path".parse(cwd):cwd(tal_root):tostring();
 
 		package.roots[#package.roots] = tal_root;
 		table.insert(ffi.roots, tal_root);
