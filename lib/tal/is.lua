@@ -11,7 +11,7 @@ return function (obj, name)
 	if type(obj) == "table" and obj.__is and obj:__is(name) then return obj end
 
 	while obj ~= nil do
-		if getmetatable(obj) == name then return obj end
+		if obj == name or getmetatable(obj) == name then return obj end
 		obj = debug.getmetatable(obj);
 	end
 	return nil;

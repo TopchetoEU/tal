@@ -63,12 +63,13 @@ local function stringify_int(obj, n, codes, passed, hit, max_line)
 		if type(meta) == "string" then
 			prefix = prefix .. codes.func .. meta .. codes.reset .. " ";
 			prefix_n = prefix_n + #meta + 1;
+
+			if rawmeta and rawget(rawmeta, "__tostring") then
+				local str = tostring(obj);
+				return prefix .. str, prefix_n + #str;
+			end
 		end
 
-		if rawmeta and rawmeta.__tostring then
-			local str = tostring(obj);
-			return prefix .. str, prefix_n + #str;
-		end
 
 		if passed[obj] then
 			hit[obj] = true;

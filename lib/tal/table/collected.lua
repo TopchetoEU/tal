@@ -12,21 +12,23 @@ local kys = false;
 
 local function start()
 	loop = loop or require_alt "tal.loop";
-	th = th or loop.fork(function ()
-		while not kys do
-			while #queue > 0 do
-				local func, obj = table.unpack(table.remove(queue));
-				loop.fork(function (func, obj)
-					local ok, err = errors.spcall(func, obj);
-					if not ok then eprint(err, "in finalizer") end
-				end, func, obj);
+	if not th then
+		th = th or loop.fork(function ()
+			while not kys do
+				while #queue > 0 do
+					local func, obj = table.unpack(table.remove(queue));
+					loop.fork(function (func, obj)
+						local ok, err = errors.spcall(func, obj);
+						if not ok then eprint(err, "in finalizer") end
+					end, func, obj);
+				end
+				queue_cond:wait();
 			end
-			queue_cond:wait();
-		end
-	end)
-		:name "Collector"
-		:daemon(true);
+		end);
 
+		th:name "Collector";
+		th:daemon(true);
+	end
 end
 
 -- TODO: this seems to work by pure magic
