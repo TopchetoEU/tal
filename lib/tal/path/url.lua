@@ -1,17 +1,27 @@
 local buffer = require "string.buffer";
 local sig = require "tal.sig";
-local path = require "tal.path";
+local unix_path = require "tal.path.unix";
 
---- @class tal.path.url
+--- @class tal.path.url: tal.path.unix
 --- @field scheme? string
 --- @field username? string
 --- @field password? string
 --- @field host? string
 --- @field port? integer
---- @field path string
 --- @field params table<string, string | true>
-
-local url = {};
+---
+--- @operator add(tal.path | string): tal.path.url
+--- @operator div(tal.path | string): tal.path.url
+--- @operator sub(tal.path | string): tal.path.url
+--- @operator concat(tal.path | string): tal.path
+local url = setmetatable({}, unix_path);
+url.__index = url;
+url.__metatable = "tal.path.url";
+url.__add = url.__add;
+url.__sub = url.__sub;
+url.__div = url.__div;
+url.__concat = url.__concat;
+url.__tostring = url.__tostring;
 
 function url.encode_path(data)
 	data = tostring(data);
@@ -32,6 +42,7 @@ function url.encode_param(data)
 	end));
 end
 
+--- @return string
 function url.decode(data)
 	return (data:gsub("%%([a-zA-Z0-9][a-zA-Z0-9])", function (val)
 		return string.char(assert(tonumber(val, 16)));
@@ -107,19 +118,16 @@ function url.parse_path(raw)
 	end
 
 	path = url.decode(path);
-
-	return path, params;
+	return unix_path.parse(path), params;
 end
 
 --- @param raw string
 --- @return tal.path.url
 function url.parse(raw)
-	local scheme, username, password, host, port, path, params;
+	local scheme, username, password, host, port, path;
 
 	local l;
 	local i = 1;
-
-	params = {};
 
 	scheme, l = raw:match("^([%w%d_%-]+):()", i);
 	i = l or i;
@@ -146,15 +154,15 @@ function url.parse(raw)
 		end
 
 		if i > #raw then
-			return {
+			return setmetatable({
 				scheme = scheme,
 				username = username,
 				password = password,
 				host = host,
 				port = tonumber(port),
-				path = "",
+				segs = {},
 				params = {}
-			};
+			}, url);
 		end
 
 		i = raw:match("^()/", i);
@@ -163,83 +171,85 @@ function url.parse(raw)
 	if not i then sig.error("raw", "invalid URL syntax") end
 
 	path, i = raw:match("^([^?]*)()", i);
-	params = url.parse_params(raw:sub(i));
+	local path, params = url.parse_path(path);
 
-	return {
+	return setmetatable({
 		scheme = scheme,
 		username = username,
 		password = password,
 		host = host,
 		port = port,
-		path = url.decode(path),
-		params = params or {},
-	};
+		segs = path.segs,
+		is_dir = path.is_dir,
+		params = params,
+	}, url);
 end
-
---- @param parsed tal.path.url
-function url.stringify(parsed)
+function url:tostring()
 	local res = buffer.new();
 
-	if parsed.scheme then
-		res:put(parsed.scheme, ":");
-	end
-
-	if parsed.host then
-		res:put("//");
-		if parsed.username and parsed.password then
-			res:put(parsed.username, ":", parsed.password, "@");
+	if self.backs then
+		res:put(("../"):rep(self.backs));
+	else
+		if self.scheme then
+			res:put(self.scheme, ":");
 		end
 
-		res:put(parsed.host);
+		if self.host then
+			res:put("//");
+			if self.username and self.password then
+				res:put(self.username, ":", self.password, "@");
+			end
 
-		if parsed.port then
-			res:put(":", parsed.port);
+			res:put(self.host);
+
+			if self.port then
+				res:put(":", self.port);
+			end
 		end
+
+		if #self.segs == 0 then res:put("/") end
 	end
 
-	if parsed.path ~= "" and not parsed.path:find "^/" then
-		res:put("/");
-	end
+	res:put(url.encode_path(table.concat(self.segs, "/")));
+	if #self.segs > 0 and self.is_dir then res:put("/") end
 
-	res:put(url.encode_path(parsed.path));
-
-	local encoded = url.encode_body(parsed.params);
+	local encoded = url.encode_body(self.params);
 	if #encoded > 0 then
 		res:put("?", encoded);
 	end
 
 	return tostring(res);
 end
-
---- @param curr tal.path.url | string
---- @param new tal.path.url | string
-function url.navigate(curr, new)
-	if type(curr) == "string" then
-		curr = url.parse(curr);
-	end
-	if type(new) == "string" then
-		new = url.parse(new);
-	end
-
-	local new_url = {
-		path = path.cwd(curr.path, new.path),
-		params = new.params,
-		scheme = new.scheme or curr.scheme,
-		host = curr.host,
-		port = curr.port,
-		password = curr.password,
-		username = curr.username,
-	};
-
-	if new.host then
-		new_url.host = new.host;
-		new_url.port = new.port;
-		new_url.password = new.password;
-		new_url.username = new.username;
-		new_url.path = new.path;
+--- @param other tal.path.url
+function url:append_path(other)
+	unix_path.append_path(self, other);
+	self.params = other.params;
+end
+--- @param prev tal.path.url
+function url:overlay_root(prev)
+	if not self.scheme then
+		self.scheme = prev.scheme;
 	end
 
-	return new_url;
+	if not self.host then
+		self.host = prev.host;
+		self.username = prev.username;
+		self.password = prev.password;
+		self.port = prev.port;
+	end
+end
+function url:dup()
+	return setmetatable({
+		segs = table.move(self.segs, 1, #self.segs, 1, {}),
+		is_dir = self.is_dir,
+		backs = self.backs,
+		scheme = self.scheme,
+		username = self.username,
+		password = self.password,
+		host = self.host,
+		port = self.port,
+		params = self.params,
+	}, url);
 end
 
 return url;
