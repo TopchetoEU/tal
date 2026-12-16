@@ -204,8 +204,8 @@ function cli.main(...)
 
 		if file == "-" then
 			src = io.stdin:read "a";
+		else
 			src = fs.open(file):to_string();
-			f:close();
 		end
 
 
