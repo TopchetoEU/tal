@@ -34,7 +34,7 @@ local function compile(src, dst, strip)
 
 		local func = assert(loadfile(src));
 		local bc = string.dump(func, strip);
-		fs.open(dst, "wct", "664"):to_text():pipe(bc, true);
+		fs.open(dst, "wct"):to_text():pipe(bc, true);
 	end
 end
 

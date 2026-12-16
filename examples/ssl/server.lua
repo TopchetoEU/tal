@@ -1,4 +1,3 @@
-local io = require "tal.io";
 local loop = require "tal.loop";
 local argp = require "tal.argp";
 local json = require "tal.fmt.json";
@@ -6,6 +5,7 @@ local pipe = require "tal.sync.pipe";
 local ssl = require "tal.proto.ssl";
 local net = require "tal.os.net";
 local signal = require "tal.os.signal";
+local fs = require "tal.fs";
 
 local utils = require "examples.ssl.utils";
 
@@ -53,13 +53,8 @@ return function (...)
 	local res = assert(net.getaddrinfo(ip, "b"));
 	assert(#res > 0, "bind address not resolved");
 
-	local f = assert(io.open(cert_p));
-	local cert = f:read "a";
-	f:close();
-
-	local f = assert(io.open(key_p));
-	local key = f:read "a";
-	f:close();
+	local cert = fs.open(cert_p):to_string();
+	local key = fs.open(key_p):to_string();
 
 	local server = net.bind(ip or "127.0.0.1", port or 4312);
 

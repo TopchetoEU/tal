@@ -1,5 +1,6 @@
 local path = require "tal.os.path";
 local argp = require "tal.argp";
+local fs = require "tal.fs";
 
 local bundle = require "tal.cli.bundle";
 local mklua = require "tal.cli.mklua";
@@ -203,9 +204,7 @@ function cli.main(...)
 
 		if file == "-" then
 			src = io.stdin:read "a";
-		else
-			local f = assert(io.open(file));
-			src = f:read "a";
+			src = fs.open(file):to_string();
 			f:close();
 		end
 

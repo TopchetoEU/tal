@@ -68,9 +68,10 @@ function fs.chown(path, uid, gid)
 	fs.open(path, "s"):chown(uid, gid):close();
 end
 --- @param path string | tal.path
-function fs.stat(path)
+--- @param flags? tal.fs.open_flags
+function fs.stat(path, flags)
 	path = sig.path(path, "path");
-	local ok, fd = pcall(fs.open, path, "ls");
+	local ok, fd = pcall(fs.open, path, flags or "ls");
 	if not ok then return nil, fd --[[@as string]] end
 
 	local res = fd:stat();
