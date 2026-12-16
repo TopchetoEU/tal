@@ -179,19 +179,18 @@ function loop.rest()
 end
 
 function loop.fork(main, ...)
-	local fork_trace = debug.traceback_list(2);
-
 	local th = coroutine.create(function (_, ...)
 		local ok, err = errors.spcall(...);
 		if not ok then
 			if errors.is(err, errors.canceled) then return end
-			local err = traced_err.new(err, "fork", fork_trace);
+			local err = traced_err.new(err, "fork", coroutine.get_forktrace(coroutine.running()));
 			err.leaf = true;
 			errors.throw(err);
 		end
 	end);
 
 	th:name("Fork " .. fork_i);
+	th:forktrace(debug.traceback_list(2));
 	loop.resolve(th, main, ...);
 	loop.rest();
 

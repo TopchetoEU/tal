@@ -51,6 +51,7 @@ return function (serve_path)
 	loop.fork(function ()
 		for sig in spipe:iter() do
 			if sig == "INT" then
+				coroutine.debuglog();
 				error "interrutped";
 			end
 		end
@@ -95,6 +96,6 @@ return function (serve_path)
 				eprint(err, "in HTTP request handler");
 				return respond(conn, 500, nil, "Internal server error\n")
 			end
-		end);
+		end):name("HTTP request handler");
 	end
 end

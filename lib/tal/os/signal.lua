@@ -67,7 +67,7 @@ function signal.mute(sig)
 	return loop.fork(function ()
 		repeat until catch(p.read, errors.canceled, p);
 		signal.off(sig, p);
-	end):daemon(true);
+	end):name "Signal muter":daemon(true);
 end
 
 return signal;

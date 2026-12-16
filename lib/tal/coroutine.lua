@@ -15,18 +15,32 @@ local cancel_flag = setmetatable({}, { __mode = "k" });
 local names = setmetatable({}, { __mode = "k" });
 --- @type table<thread, boolean>
 local daemons = setmetatable({}, { __mode = "k" });
+--- @type table<thread, debuginfo[]>
+local fork_traces = setmetatable({}, { __mode = "k" });
 
+--- @param self thread
+--- @return string
+function coroutine:get_name()
+	return names[self] or "Unnamed thread";
+end
 --- @param self thread
 --- @param name string
 --- @return thread
---- @overload fun(self: thread): string
 function coroutine:name(name)
-	if name then
-		names[self] = name;
-		return self;
-	else
-		return names[self] or "Unnamed thread";
-	end
+	names[self] = name;
+	return self;
+end
+
+--- @param self thread
+--- @return debuginfo[]
+function coroutine:get_forktrace()
+	return fork_traces[self];
+end
+--- @param self thread
+--- @param trace debuginfo[]
+function coroutine:forktrace(trace)
+	fork_traces[self] = trace;
+	return self;
 end
 
 --- @param self thread
@@ -60,14 +74,16 @@ end
 function coroutine.debuglog()
 	for th, name in pairs(names) do
 		if th:status() ~= "dead" then
-			print(name .. ": " .. debug.traceback(th));
+			print(name);
+			print((debug.traceback(th):gsub("[^\n]*", "\t%0")));
+			print((("Fork " .. debug.traceback_from(th:get_forktrace() or {})):gsub("[^\n]*", "\t%0")));
 		end
 	end
 end
 
 --- @param th thread
 function coroutine.__tostring(th)
-	return th:name();
+	return th:get_name();
 end
 
 if coroutine.running() then
