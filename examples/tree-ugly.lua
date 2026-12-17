@@ -7,7 +7,7 @@ local function list(curr_path, depth)
 	if assert(fs.stat(curr_path)).type ~= "dir" then return end
 
 	for child in fs.readdir(curr_path) do
-		local child_path = curr_path:dup()/child;
+		local child_path = curr_path/child;
 		io.stdout:write(("\t"):rep(depth), child, "\n");
 		list(child_path, depth + 1);
 	end

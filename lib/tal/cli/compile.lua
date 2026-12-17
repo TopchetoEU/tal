@@ -28,14 +28,15 @@ local function compile(src, dst, strip)
 				fs.mkdirs(dst/child, "775");
 			elseif ext == "lua" then
 				child.segs[#child.segs] = child.segs[#child.segs] .. ".ljc";
-				compile(src:dup()/child, dst:dup()/child, strip);
+				compile(src/child, dst/child, strip);
 			end
 		end
 	else
 		if not dst then
 			local name, ext = src:splitname();
-			dst = src:dup();
-			dst.segs[#dst.segs] = name .. ".ljc";
+			if ext ~= "lua" then name = src:filename() end
+
+			dst = src/".."/(name .. ".ljc");
 		end
 
 		local func = assert(loadfile(src));

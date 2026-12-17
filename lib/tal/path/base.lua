@@ -17,17 +17,35 @@ base.__metatable = "tal.path";
 
 --- @param other tal.path
 function base:append_path(other)
-	error "abstract method";
+	table.move(other.segs, 1, #other.segs, #self.segs + 1, self.segs);
 end
 --- @param prev tal.path
 function base:overlay_root(prev)
 end
-function base:dup()
-	return setmetatable({
-		segs = table.move(self.segs, 1, #self.segs, 1, {}),
-		is_dir = self.is_dir,
-		backs = self.backs,
-	}, base);
+
+--- @param src? table Partial path to use as the base for the new path
+--- @param dst? table The table to populate with the new path
+--- @return tal.path
+function base.new(src, dst)
+	dst = dst or setmetatable({}, base);
+
+	if src and src.segs then
+		dst.segs = table.move(src.segs, 1, #src.segs, 1, {});
+	else
+		dst.segs = {};
+	end
+	if src and src.is_dir then
+		dst.is_dir = src.is_dir;
+	else
+		dst.is_dir = false;
+	end
+	if src and src.backs then
+		dst.backs = src.backs;
+	else
+		dst.backs = nil;
+	end
+
+	return dst;
 end
 --- @param raw string
 --- @return tal.path
@@ -39,7 +57,7 @@ end
 --- @param self T
 --- @param other tal.path | string
 --- @return T
-function base.join(self, other)
+function base:join(other)
 	if type(other) == "string" then
 		other = self.parse(other);
 	end
@@ -52,6 +70,7 @@ function base.join(self, other)
 		end
 	end
 
+	self = self:new();
 	self:append_path(other);
 	self.is_dir = other.is_dir;
 	return self;
@@ -60,11 +79,12 @@ end
 --- @param self T
 --- @param other tal.path | string
 --- @return T
-function base.chroot(self, other)
+function base:chroot(other)
 	if type(other) == "string" then
 		other = self.parse(other);
 	end
 
+	self = self:new();
 	self:append_path(other);
 	self.is_dir = other.is_dir;
 	return self;
@@ -73,12 +93,17 @@ end
 --- @param self T
 --- @param other tal.path | string
 --- @return T
-function base.cwd(self, other)
+function base:cwd(other)
 	if type(other) == "string" then
 		other = self.parse(other);
+		if not other.backs then
+			other:overlay_root(self);
+			return other;
+		end
 	end
 
 	if not other.backs then
+		other = other:new()
 		other:overlay_root(self);
 		return other;
 	end
@@ -90,10 +115,10 @@ end
 ---
 --- This is usually used to convert an absolute path to a relative path, although there are cases in which an absolute path *may* be returned
 --- @generic T: tal.path
---- @param self tal.path | string
---- @param root T
+--- @param self T
+--- @param root T | string
 --- @return T
-function base.relativize(self, root)
+function base:relativize(root)
 	if type(root.backs) == "number" or type(self.backs) == "number" then
 		return self;
 	end
@@ -101,6 +126,8 @@ function base.relativize(self, root)
 	if root.backs and self.backs and root.backs ~= self.backs then
 		return self;
 	end
+
+	self = self:new();
 
 	local root_i = 0;
 	while root_i <= #root.segs and root_i <= #self.segs do
@@ -116,7 +143,8 @@ end
 --- @generic T: tal.path
 --- @param self T
 --- @return T
-function base.dirname(self)
+function base:dirname()
+	self = self:new();
 	if not table.remove(self.segs) and self.backs then
 		self.backs = self.backs - 1;
 	end
@@ -125,14 +153,14 @@ end
 --- @generic T: tal.path
 --- @param self T
 --- @return string?
-function base.filename(self)
+function base:filename()
 	return self.segs[#self.segs];
 end
 --- @generic T: tal.path
 --- @param self T
 --- @return string? basename
 --- @return string? extname
-function base.splitname(self)
+function base:splitname()
 	local fname = self:filename();
 	if not fname then return nil end
 

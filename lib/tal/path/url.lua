@@ -121,6 +121,33 @@ function url.parse_path(raw)
 	return unix_path.parse(path), params;
 end
 
+
+--- @param src table
+--- @param dst table
+--- @return tal.path.url
+function url.new(src, dst)
+	dst = dst or setmetatable({}, url);
+	unix_path.new(src, dst);
+
+	if src and src.params then
+		dst.params = table.copy(src.params);
+	else
+		dst.params = {};
+	end
+
+	if not dst.backs then
+		if src and src.scheme then dst.scheme = src.scheme end
+		if src and src.host then
+			dst.host = src.host;
+			dst.username = src.username;
+			dst.password = src.password;
+			dst.port = src.port;
+		end
+		dst.params = table.move(src.params, 1, #src.params, 1, {});
+	end
+
+	return dst;
+end
 --- @param raw string
 --- @return tal.path.url
 function url.parse(raw)
@@ -237,19 +264,6 @@ function url:overlay_root(prev)
 		self.password = prev.password;
 		self.port = prev.port;
 	end
-end
-function url:dup()
-	return setmetatable({
-		segs = table.move(self.segs, 1, #self.segs, 1, {}),
-		is_dir = self.is_dir,
-		backs = self.backs,
-		scheme = self.scheme,
-		username = self.username,
-		password = self.password,
-		host = self.host,
-		port = self.port,
-		params = self.params,
-	}, url);
 end
 
 return url;

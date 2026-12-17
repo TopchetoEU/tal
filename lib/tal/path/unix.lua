@@ -1,10 +1,12 @@
+local base = require "tal.path.base";
+
 --- @class tal.path.unix: tal.path
 ---
 --- @operator add(tal.path | string): tal.path.unix
 --- @operator div(tal.path | string): tal.path.unix
 --- @operator sub(tal.path | string): tal.path.unix
 --- @operator concat(tal.path | string): tal.path
-local unix_path = setmetatable({}, require "tal.path.base");
+local unix_path = setmetatable({}, base);
 unix_path.__index = unix_path;
 unix_path.__metatable = "tal.path.unix";
 unix_path.__add = unix_path.__add;
@@ -15,6 +17,14 @@ unix_path.__tostring = unix_path.__tostring;
 
 unix_path.sep = "/";
 
+--- @param src table
+--- @param dst table
+--- @return tal.path.unix
+function unix_path.new(src, dst)
+	dst = dst or setmetatable({}, unix_path);
+	base.new(src, dst);
+	return dst;
+end
 --- @param raw string
 --- @return tal.path.unix
 function unix_path.parse(raw)
@@ -75,13 +85,6 @@ end
 function unix_path:append_path(other)
 	table.move(other.segs, 1, #other.segs, #self.segs + 1, self.segs);
 	self.is_dir = other.is_dir;
-end
-function unix_path:dup()
-	return setmetatable({
-		segs = table.move(self.segs, 1, #self.segs, 1, {}),
-		is_dir = self.is_dir,
-		backs = self.backs,
-	}, unix_path);
 end
 
 return unix_path;

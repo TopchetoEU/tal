@@ -197,7 +197,7 @@ function cli.main(...)
 			mod(table.unpack(args));
 		end
 	elseif file then
-		local root = file:dirname();
+		local root = (file/".."):tostring();
 		table.insert(package.roots, root);
 
 		local src;

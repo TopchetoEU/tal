@@ -128,12 +128,12 @@ function fs.recursedir(path)
 	return function (stack)
 		while #stack > 0 do
 			local curr = table.remove(stack);
-			local stat = fs.stat(stack.root:dup()/curr);
+			local stat = fs.stat(stack.root/curr);
 
 			if stat and stat.type == "dir" then
 				-- TODO: do with opendir
-				for child in fs.readdir(stack.root:dup()/curr) do
-					table.insert(stack, curr:dup()/child);
+				for child in fs.readdir(stack.root/curr) do
+					table.insert(stack, curr/child);
 				end
 			end
 

@@ -18,7 +18,7 @@ local function list(dir_path, line, ...)
 	end
 
 	for i = 1, #children do
-		local child_path = dir_path:dup()/children[i];
+		local child_path = dir_path/children[i];
 
 		for i = select("#", ...), 1, -1 do
 			f:write((select(i, ...)));

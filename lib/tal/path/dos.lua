@@ -1,3 +1,5 @@
+local base = require "tal.path.base";
+
 --- @class tal.path.dos: tal.path
 --- @field root? string
 ---
@@ -5,7 +7,7 @@
 --- @operator div(tal.path | string): tal.path.dos
 --- @operator sub(tal.path | string): tal.path.dos
 --- @operator concat(tal.path | string): tal.path
-local dos_path = setmetatable({}, require "tal.path.base");
+local dos_path = setmetatable({}, base);
 dos_path.__index = dos_path;
 dos_path.__metatable = "tal.path.dos";
 dos_path.__add = dos_path.__add;
@@ -80,6 +82,19 @@ function dos_path.parse(raw)
 
 	return res;
 end
+--- @param src table
+--- @param dst table
+--- @return tal.path.dos
+function dos_path.new(src, dst)
+	dst = dst or setmetatable({}, dos_path);
+	base.new(src, dst);
+
+	if not dst.backs and src and src.root then
+		dst.root = src.root;
+	end
+
+	return dst;
+end
 function dos_path:tostring()
 	if #self.segs == 0 then
 		if not self.backs then
@@ -107,14 +122,6 @@ end
 function dos_path:append_path(other)
 	table.move(other.segs, 1, #other.segs, #self.segs + 1, self.segs);
 	self.is_dir = other.is_dir;
-end
-function dos_path:dup()
-	return setmetatable({
-		segs = table.move(self.segs, 1, #self.segs, 1, {}),
-		is_dir = self.is_dir,
-		backs = self.backs,
-		root = self.root,
-	}, dos_path);
 end
 
 return dos_path;

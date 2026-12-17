@@ -32,7 +32,7 @@ local function send_dir(conn, get_path, file_path)
 	res_f:write("<li><a href=\"../\">..</a></li>\n");
 
 	for el in fs.readdir(file_path) do
-		res_f:write("<li><a href=\"", tostring(p:dup()/el), "\">", tostring(el), "</a></li>\n");
+		res_f:write("<li><a href=\"", tostring(p/el), "\">", tostring(el), "</a></li>\n");
 	end
 
 	res_f:close();
@@ -75,7 +75,7 @@ return function (serve_path)
 				req.path = url.parse_path(req.path):tostring();
 				print("GET", req.path);
 
-				local file_path = serve_path:dup():chroot(req.path);
+				local file_path = serve_path + req.path;
 
 				local ok, f = pcall(fs.open, file_path);
 				if not ok then return send_not_found(conn) end
