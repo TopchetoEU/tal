@@ -82,8 +82,8 @@ function dos_path.parse(raw)
 
 	return res;
 end
---- @param src table
---- @param dst table
+--- @param src? table
+--- @param dst? table
 --- @return tal.path.dos
 function dos_path.new(src, dst)
 	dst = dst or setmetatable({}, dos_path);

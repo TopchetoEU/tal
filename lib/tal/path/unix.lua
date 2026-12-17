@@ -17,8 +17,8 @@ unix_path.__tostring = unix_path.__tostring;
 
 unix_path.sep = "/";
 
---- @param src table
---- @param dst table
+--- @param src? table
+--- @param dst? table
 --- @return tal.path.unix
 function unix_path.new(src, dst)
 	dst = dst or setmetatable({}, unix_path);
