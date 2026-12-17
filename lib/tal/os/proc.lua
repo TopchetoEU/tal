@@ -132,7 +132,8 @@ function proc.new(opts)
 		--- @diagnostic disable-next-line: param-type-mismatch
 		for part in opts.path:split ";" do
 			local filename = path.parse(part)/opts.argv[1];
-			if fs.stat(filename, "s").type == "file" then
+			local stat = fs.stat(filename, "s");
+			if stat and stat.type == "file" then
 				opts.argv[1] = tostring(filename);
 				break;
 			end
