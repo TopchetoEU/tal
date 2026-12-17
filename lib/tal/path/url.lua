@@ -13,7 +13,8 @@ local unix_path = require "tal.path.unix";
 --- @operator add(tal.path | string): tal.path.url
 --- @operator div(tal.path | string): tal.path.url
 --- @operator sub(tal.path | string): tal.path.url
---- @operator concat(tal.path | string): tal.path
+--- @operator concat(tal.path): tal.path
+--- @operator concat(tal.path.url | string): tal.path.url
 local url = setmetatable({}, unix_path);
 url.__index = url;
 url.__metatable = "tal.path.url";
@@ -23,6 +24,12 @@ url.__div = url.__div;
 url.__concat = url.__concat;
 url.__tostring = url.__tostring;
 
+function url.encode(data)
+	data = tostring(data);
+	return (data:gsub("[^a-zA-Z0-9%-%.%+_]", function (c)
+		return "%" .. ("%.2X"):format(string.byte(c));
+	end));
+end
 function url.encode_path(data)
 	data = tostring(data);
 	return (data:gsub("[^/a-zA-Z0-9%-%.%+_]", function (c)
@@ -206,16 +213,47 @@ function url.parse(raw)
 		password = password,
 		host = host,
 		port = port,
+		backs = path.backs,
 		segs = path.segs,
 		is_dir = path.is_dir,
 		params = params,
 	}, url);
 end
+local function path_tostring(self, prefix)
+	if #self.segs == 0 then
+		if self.backs == nil then
+			if prefix then
+				return self.is_dir and "/" or "";
+			else
+				return self.is_dir and "/" or "/.";
+			end
+		elseif self.backs == 0 then
+			return self.is_dir and "./" or "";
+		else
+			local res = (".."):rep(self.backs, "/");
+			return self.is_dir and res .. "/" or res;
+		end
+	end
+
+	local res = self.backs and ("../"):rep(self.backs) or "/";
+	local str = buffer.new();
+
+	for i = 1, #self.segs do
+		if i ~= 1 then str:put("/") end
+		str:put(url.encode(self.segs[i]));
+	end
+
+	if self.is_dir then
+		return res .. str .. "/";
+	else
+		return res .. str;
+	end
+end
 function url:tostring()
 	local res = buffer.new();
 
 	if self.backs then
-		res:put(("../"):rep(self.backs));
+		res:put(path_tostring(self));
 	else
 		if self.scheme then
 			res:put(self.scheme, ":");
@@ -234,11 +272,8 @@ function url:tostring()
 			end
 		end
 
-		if #self.segs == 0 then res:put("/") end
+		res:put(path_tostring(self, #res > 0));
 	end
-
-	res:put(url.encode_path(table.concat(self.segs, "/")));
-	if #self.segs > 0 and self.is_dir then res:put("/") end
 
 	local encoded = url.encode_body(self.params);
 	if #encoded > 0 then
