@@ -129,8 +129,8 @@ function url.parse_path(raw)
 end
 
 
---- @param src table
---- @param dst table
+--- @param src? table
+--- @param dst? table
 --- @return tal.path.url
 function url.new(src, dst)
 	dst = dst or setmetatable({}, url);
