@@ -62,6 +62,8 @@ function base:join(other)
 		other = self.parse(other);
 	end
 
+	self = self:new();
+
 	if other.backs then
 		for _ = 1, other.backs do
 			if not table.remove(self.segs) and self.backs then
@@ -70,7 +72,6 @@ function base:join(other)
 		end
 	end
 
-	self = self:new();
 	self:append_path(other);
 	self.is_dir = other.is_dir;
 	return self;

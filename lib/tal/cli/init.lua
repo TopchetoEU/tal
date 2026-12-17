@@ -209,7 +209,7 @@ function cli.main(...)
 		end
 
 
-		assert(load(src, "@" .. file, "t"))(table.unpack(args));
+		assert(load(src, "@" .. tostring(file), "t"))(table.unpack(args));
 
 		table.delete(package.roots, root);
 	end
