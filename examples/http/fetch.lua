@@ -7,6 +7,7 @@ return function (...)
 	local url;
 	local method = "GET";
 	local data;
+	local bare;
 	local hdrs = headers.new();
 
 	local argv = argp.new(...);
@@ -19,6 +20,8 @@ return function (...)
 				method = argv:pop();
 			elseif arg == "--data" then
 				data = argv:pop();
+			elseif arg == "--bare" then
+				bare = true;
 			else
 				error("unknown option " .. arg);
 			end
@@ -44,6 +47,9 @@ return function (...)
 		method = method,
 		body = f and f.str,
 		headers = hdrs,
+		no_redirect = bare,
+		no_error = bare,
+		no_ratelimit = bare,
 	};
 
 	for k in res.headers:keys() do
