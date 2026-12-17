@@ -169,6 +169,14 @@ function base:splitname()
 	if a then return a, b end
 	return fname;
 end
+--- @generic T: tal.path
+--- @param self T
+--- @return string? basename
+--- @return string? extname
+function base:extname()
+	local _, ext = self:splitname();
+	return ext;
+end
 
 function base:__tostring()
 	return self:tostring();
