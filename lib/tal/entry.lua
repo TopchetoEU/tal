@@ -17,8 +17,8 @@ end
 
 return function (entry_mod, ...)
 	local ok, e = spcall(function (...)
-		table.insert(package.roots, fs.path "cwd");
-		table.insert(ffi.roots, fs.path "cwd");
+		table.insert(package.roots, fs.path "cwd":tostring());
+		table.insert(ffi.roots, fs.path "cwd":tostring());
 
 		start_lldebugger();
 
