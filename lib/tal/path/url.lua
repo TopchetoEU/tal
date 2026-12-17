@@ -150,7 +150,6 @@ function url.new(src, dst)
 			dst.password = src.password;
 			dst.port = src.port;
 		end
-		dst.params = table.move(src.params, 1, #src.params, 1, {});
 	end
 
 	return dst;
@@ -204,7 +203,7 @@ function url.parse(raw)
 
 	if not i then sig.error("raw", "invalid URL syntax") end
 
-	path, i = raw:match("^([^?]*)()", i);
+	path = raw:sub(i);
 	local path, params = url.parse_path(path);
 
 	return setmetatable({
