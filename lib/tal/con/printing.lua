@@ -65,8 +65,10 @@ local function stringify_int(obj, n, codes, passed, hit, max_line)
 			prefix_n = prefix_n + #meta + 1;
 
 			if rawmeta and rawget(rawmeta, "__tostring") then
-				local str = tostring(obj);
-				return prefix .. str, prefix_n + #str;
+				local ok, str = pcall(tostring, obj);
+				if ok then
+					return prefix .. str, prefix_n + #str;
+				end
 			end
 		end
 
