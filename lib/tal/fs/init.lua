@@ -98,15 +98,14 @@ end
 --- @param ... integer | string mode
 function fs.mkdirs(path, ...)
 	path = sig.path(path, "path");
-	local mode = ... and str.parsechmod(...) or 511;
 
 	local path = fs.path "cwd":cwd(path);
 	local segs = path.segs;
 	path.segs = {};
 
-	for i = 1, #path.segs do
+	for i = 1, #segs do
 		table.insert(path.segs, segs[i]);
-		pcall(fs.mkdir, path, mode);
+		pcall(fs.mkdir, path, ...);
 	end
 end
 --- @param path string | tal.path
