@@ -2,7 +2,6 @@ local headers = require "tal.proto.http.headers";
 local buffer = require "string.buffer";
 local str = require "tal.str";
 local errors = require "tal.errors";
-local url = require "tal.path.url";
 
 local codes_msgs = {
 	[100] = "Continue",
@@ -79,7 +78,7 @@ local codes_msgs = {
 
 --- @class tal.proto.http.req
 --- @field method string
---- @field path tal.path.url | string
+--- @field path string
 --- @field headers tal.proto.http.headers
 --- @field body? tal.str
 
@@ -317,20 +316,7 @@ end
 function http.write_req(conn, req, body)
 	req.body = http.write_body(conn, req.headers, body);
 
-	local strpath = req.path;
-	if type(strpath) ~= "string" then
-		strpath = url.new {
-			segs = strpath.segs,
-			is_dir = strpath.is_dir,
-		};
-
-		if #strpath.segs == 0 and not strpath.is_dir then
-			strpath = "/";
-		else
-			strpath = strpath:tostring();
-		end
-	end
-	conn:to_text():write(("%s %s HTTP/1.1\r\n"):format(req.method, strpath));
+	conn:to_text():write(("%s %s HTTP/1.1\r\n"):format(req.method, req.path));
 	http.write_headers(conn, req.headers);
 
 	return req.body;

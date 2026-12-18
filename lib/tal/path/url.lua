@@ -281,6 +281,14 @@ function url:tostring()
 
 	return tostring(res);
 end
+--- Strips the url to a path-only url. Can be used in a HTTP request
+function url:topath()
+	return url.new {
+		segs = self.segs,
+		is_dir = #self.segs == 0 or self.is_dir,
+		params = self.params,
+	};
+end
 --- @param other tal.path.url
 function url:append_path(other)
 	unix_path.append_path(self, other);

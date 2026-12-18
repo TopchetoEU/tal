@@ -89,7 +89,7 @@ local function fetch(arg)
 
 	local body_out = http.write_req(conn, {
 		method = arg.method or "GET",
-		path = parsed,
+		path = parsed:topath():tostring(),
 		headers = arg.headers,
 	}, arg.body ~= nil);
 
