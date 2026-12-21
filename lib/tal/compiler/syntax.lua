@@ -129,7 +129,7 @@ end
 --- @param ctx syntax.ctx
 --- @param name string
 local function scope_declare(ctx, loc, name)
-	local res = node.name(loc, name, false);
+	local res = { type = "name", loc = loc, name = name, global = false } --[[@as node.name]];
 	ctx.scope.vars[name] = res;
 	return res;
 end
@@ -140,7 +140,7 @@ local function scope_lookup(ctx, name)
 		return ctx.scope.vars[name];
 	end
 	if not ctx.glob.vars[name] then
-		local var = node.name(nil, name, true);
+		local var = { type = "name", loc = nil, name = name, global = true } --[[@as node.name]];
 		ctx.glob.vars[name] = var;
 		return var;
 	end
@@ -293,7 +293,7 @@ local function parse_func_body(ctx, i, def_start, init_arg, no_args)
 	finish_labels(ctx);
 	scope_end(ctx);
 
-	return j, node.func(def_start, syntax_loc(ctx, j - 1), args, var, body);
+	return j, { type = "func", loc = def_start, def_end = syntax_loc(ctx, j - 1), args = args, var = var, body = body } --[[@as node.func]];
 end
 
 ------------ EXPRESSIONS ------------
@@ -331,10 +331,10 @@ local function parse_exp_table_simple_key(ctx, i, keys, values)
 	j, val = parse_exp(ctx, j);
 	if not val then
 		syntax_error(ctx, j, "expected expression");
-		val = node.error(syntax_loc(ctx, j));
+		val = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 	end
 
-	table.insert(keys, node.str(syntax_loc(ctx, i), id));
+	table.insert(keys, { type = "str", loc = syntax_loc(ctx, i), val = id } --[[@as node.str]]);
 	table.insert(values, val);
 
 	return j, true;
@@ -343,7 +343,7 @@ local function parse_exp_table(ctx, i)
 	local j = i;
 
 	local keys = {};
-	local values = {};
+	local vals = {};
 	local array = {};
 
 	local key, val, ok;
@@ -355,14 +355,14 @@ local function parse_exp_table(ctx, i)
 		j, ok = parse_op(ctx, j, "}");
 		if ok then break end
 
-		j, ok = parse_exp_table_simple_key(ctx, j, keys, values);
+		j, ok = parse_exp_table_simple_key(ctx, j, keys, vals);
 		if not ok then
 			j, ok = parse_op(ctx, j, "[");
 			if ok then
 				j, key = parse_exp(ctx, j);
 				if not key then
 					syntax_error(ctx, j, "expected expression");
-					key = node.error(syntax_loc(ctx, j));
+					key = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 				end
 
 				j, ok = parse_op(ctx, j, "]");
@@ -374,11 +374,11 @@ local function parse_exp_table(ctx, i)
 				j, val = parse_exp(ctx, j);
 				if not val then
 					syntax_error(ctx, j, "expected expression");
-					val = node.error(syntax_loc(ctx, j));
+					val = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 				end
 
 				table.insert(keys, key);
-				table.insert(values, val);
+				table.insert(vals, val);
 			else
 				j, val = parse_exp(ctx, j);
 				if val then
@@ -412,7 +412,7 @@ local function parse_exp_table(ctx, i)
 		end
 	end
 
-	return j, node.table(syntax_loc(ctx, i), keys, values, array);
+	return j, { type = "table", loc = syntax_loc(ctx, i), keys = keys, vals = vals, arr = array } --[[@as node.table]];
 end
 
 --- @param i integer
@@ -435,7 +435,7 @@ local function parse_exp_call_suffix(ctx, i, prev)
 	local args = {};
 
 	if ctx.toks[j].type == "str" then
-		table.insert(args, node.str(syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]));
+		table.insert(args, { type = "str", loc = syntax_loc(ctx, j), val = ctx.toks[j].val --[[@as string]] } --[[@as node.str]]);
 		j = j + 1;
 	else
 		j, ok = parse_op_map(ctx, j, { ["("] = "(", ["{"] = "{", ["begin"] = "begin" });
@@ -476,9 +476,9 @@ local function parse_exp_call_suffix(ctx, i, prev)
 	end
 
 	if method then
-		return j, node.method(syntax_loc(ctx, i), prev, name, args);
+		return j, { type = "method", loc = syntax_loc(ctx, i), obj = prev, name = name, args = args } --[[@as node.method]];
 	else
-		return j, node.call(syntax_loc(ctx, i), prev, args);
+		return j, { type = "call", loc = syntax_loc(ctx, i), func = prev, args = args } --[[@as node.call]];
 	end
 end
 --- @param i integer
@@ -492,16 +492,16 @@ local function parse_exp_index_suffix(ctx, i, prev)
 		local id;
 		j, id = parse_id(ctx, j);
 		if id then
-			key = node.str(syntax_loc(ctx, j), id);
+			key = { type = "str", loc = syntax_loc(ctx, j), val = id } --[[@as node.str]];
 		else
 			syntax_error(ctx, j, "expected identifier b");
-			key = node.error(syntax_loc(ctx, j));
+			key = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 	elseif ok == "[" then
 		j, key = parse_exp(ctx, j);
 		if not key then
 			syntax_error(ctx, j, "expected expression");
-			key = node.error(syntax_loc(ctx, j));
+			key = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 
 		j, ok = parse_op(ctx, j, "]");
@@ -511,7 +511,7 @@ local function parse_exp_index_suffix(ctx, i, prev)
 	end
 
 	if key then
-		return j, node.index(syntax_loc(ctx, i), prev, key);
+		return j, { type = "index", loc = syntax_loc(ctx, i), obj = prev, key = key } --[[@as node.index]];
 	else
 		return j, prev;
 	end
@@ -523,21 +523,21 @@ local function parse_exp_prefix(ctx, i, no_call)
 
 	j, id = parse_id(ctx, j);
 	if id then
-		res = node.var(syntax_loc(ctx, i), scope_lookup(ctx, id));
+		res = { type = "var", loc = syntax_loc(ctx, i), name = scope_lookup(ctx, id) } --[[@as node.var]];
 	else
 		j, ok = parse_op(ctx, j, "(");
 		if ok then
 			j, res = parse_exp(ctx, j);
 			if not res then
 				syntax_error(ctx, j, "expected expression");
-				res = node.error(syntax_loc(ctx, j));
+				res = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 			end
 
 			j, ok = parse_op(ctx, j, ")");
 			if not ok then syntax_error(ctx, j, "expected ')'") end
 
 			if res.type ~= "paren" then
-				res = node.paren(syntax_loc(ctx, i), res);
+				res = { type = "paren", loc = syntax_loc(ctx, i), val = res } --[[@as node.paren]];
 			end
 		else
 			return i;
@@ -575,13 +575,13 @@ local function parse_exp_single(ctx, i)
 		["{"] = "{",
 	});
 	if ok == "..." then
-		return j, node.args(syntax_loc(ctx, i));
+		return j, { type = "args", loc = syntax_loc(ctx, i) } --[[@as node.args]];
 	elseif ok == "true" then
-		return j, node.bool(syntax_loc(ctx, i), true);
+		return j, { type = "bool", loc = syntax_loc(ctx, i), val = true } --[[@as node.bool]];
 	elseif ok == "false" then
-		return j, node.bool(syntax_loc(ctx, i), false);
+		return j, { type = "bool", loc = syntax_loc(ctx, i), val = false } --[[@as node.bool]];
 	elseif ok == "nil" then
-		return j, node._nil(syntax_loc(ctx, i));
+		return j, { type = "nil", loc = syntax_loc(ctx, i) } --[[@as node.nil]];
 	elseif ok == "function" or ok == "begin" then
 		j, res = parse_func_body(ctx, j, syntax_loc(ctx, i), nil, ok == "begin");
 		if not res then syntax_error(ctx, j, "expected function body") end
@@ -593,11 +593,11 @@ local function parse_exp_single(ctx, i)
 	end
 
 	if ctx.toks[j].type == "int" then
-		return j + 1, node.int(syntax_loc(ctx, i), ctx.toks[j].val --[[@as integer]]);
+		return j + 1, { type = "int", loc = syntax_loc(ctx, i), val = ctx.toks[j].val --[[@as integer]] } --[[@as node.int]];
 	elseif ctx.toks[j].type == "fl" then
-		return j + 1, node.fl(syntax_loc(ctx, i), ctx.toks[j].val --[[@as number]]);
+		return j + 1, { type = "fl", loc = syntax_loc(ctx, i), val = ctx.toks[j].val --[[@as number]] } --[[@as node.fl]];
 	elseif ctx.toks[j].type == "str" then
-		return j + 1, node.str(syntax_loc(ctx, i), ctx.toks[j].val --[[@as string]]);
+		return j + 1, { type = "str", loc = syntax_loc(ctx, i), val = ctx.toks[j].val --[[@as string]] } --[[@as node.str]];
 	end
 
 	return parse_exp_prefix(ctx, j);
@@ -621,11 +621,11 @@ local function parse_exp_part(ctx, i)
 		j, res = parse_exp(ctx, j, node.ops.POW);
 		if not res then
 			syntax_error(ctx, j, "expected expression");
-			res = node.error(syntax_loc(ctx, j));
+			res = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 
 		for k = #prefix_ops, 1, -1 do
-			res = node.op(syntax_loc(ctx, i), prefix_ops[k], res);
+			res = { type = "op", loc = syntax_loc(ctx, i), op = prefix_ops[k], a = res } --[[@as node.op]];
 		end
 
 		return j, res;
@@ -654,10 +654,10 @@ local function parse_exp_op(ctx, i, a, max_op)
 	j, b = parse_exp(ctx, j, max_op);
 	if not b then
 		syntax_error(ctx, j, "expected expression");
-		b = node.error(syntax_loc(ctx, j));
+		b = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 	end
 
-	return j, node.op(syntax_loc(ctx, i), op, a, b);
+	return j, { type = "op", loc = syntax_loc(ctx, i), op = op, a = a, b = b } --[[@as node.op]];
 end
 
 --- @param ctx syntax.ctx
@@ -728,7 +728,7 @@ local map_stm_parsers = {
 				j, cond = parse_exp(ctx, j);
 				if not cond then
 					syntax_error(ctx, j, "expected expression");
-					cond = node.error(syntax_loc(ctx, j));
+					cond = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 				end
 
 				j, ok = parse_op(ctx, j, "then");
@@ -749,7 +749,7 @@ local map_stm_parsers = {
 			end
 		end
 
-		return j, node._if(syntax_loc(ctx, i - 1), conds, bodies, default);
+		return j, { type = "if", loc = syntax_loc(ctx, i - 1), conds = conds, bodies = bodies, default = default } --[[@as node.if]];
 	end,
 	["while"] = function (ctx, i)
 		local j = i;
@@ -759,7 +759,7 @@ local map_stm_parsers = {
 		j, cond = parse_exp(ctx, j);
 		if not cond then
 			syntax_error(ctx, j, "expected expression");
-			cond = node.error(syntax_loc(ctx, j));
+			cond = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 
 		j, ok = parse_op(ctx, j, "do");
@@ -769,7 +769,7 @@ local map_stm_parsers = {
 		j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 		scope_end(ctx);
 
-		return j, node._while(syntax_loc(ctx, i - 1), cond, body);
+		return j, { type = "while", loc = syntax_loc(ctx, i - 1), cond = cond, body = body } --[[@as node.while]];
 	end,
 	["repeat"] = function (ctx, i)
 		local j = i;
@@ -782,22 +782,22 @@ local map_stm_parsers = {
 		j, cond = parse_exp(ctx, j);
 		if not cond then
 			syntax_error(ctx, j, "expected expression");
-			cond = node.error(syntax_loc(ctx, j));
+			cond = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 		scope_end(ctx);
 
-		return j, node._repeat(syntax_loc(ctx, i - 1), cond, body);
+		return j, { type = "repeat", loc = syntax_loc(ctx, i - 1), cond = cond, body = body } --[[@as node.repeat]];
 	end,
 	["for"] = function (ctx, i)
 		local j = i;
 
-		local names, values, init, last, step, body, ok, kind;
+		local names, values, body, ok, kind;
 
 		scope_begin(ctx);
 		j, names = parse_name_list(ctx, j);
 		if not names then
 			syntax_error(ctx, j, "expected identifier, then '=', or an identifier list, then 'in'");
-			names = { node.error(syntax_loc(ctx, j)) };
+			names = { { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]] };
 		end
 
 		j, kind = parse_op_map(ctx, j, { ["in"] = "for-in", ["="] = "for" });
@@ -830,9 +830,9 @@ local map_stm_parsers = {
 		scope_end(ctx);
 
 		if kind == "for-in" then
-			return j, node.for_in(syntax_loc(ctx, i - 1), names, values, body);
+			return j, { type = "for_in", loc = syntax_loc(ctx, i - 1), names = names, values = values, body = body } --[[@as node.for_in]];
 		else
-			return j, node._for(syntax_loc(ctx, i - 1), names[1], values[1], values[2], values[3], body);
+			return j, { type = "for", loc = syntax_loc(ctx, i - 1), name = names[1], first = values[1], last = values[2], step = values[3], body = body } --[[@as node.for]];
 		end
 	end,
 	["do"] = function (ctx, i)
@@ -843,7 +843,7 @@ local map_stm_parsers = {
 		j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 		scope_end(ctx);
 
-		return j, node.scope(syntax_loc(ctx, i - 1), body);
+		return j, { type = "scope", loc = syntax_loc(ctx, i - 1), body = body } --[[@as node.scope]];
 	end,
 	["return"] = function (ctx, i)
 		local j = i;
@@ -852,13 +852,13 @@ local map_stm_parsers = {
 		j, vals = parse_exp_list(ctx, j);
 		vals = vals or {};
 
-		return j, node._return(syntax_loc(ctx, i - 1), vals);
+		return j, { type = "return", loc = syntax_loc(ctx, i - 1), vals = vals } --[[@as node.return]];
 	end,
 	["break"] = function (ctx, i)
-		return i, node._break(syntax_loc(ctx, i - 1));
+		return i, { type = "break", loc = syntax_loc(ctx, i - 1) } --[[@as node.break]];
 	end,
 	["continue"] = function (ctx, i)
-		return i, node._continue(syntax_loc(ctx, i - 1));
+		return i, { type = "continue", loc = syntax_loc(ctx, i - 1) } --[[@as node.continue]];
 	end,
 	["local"] = function (ctx, i)
 		local j = i;
@@ -874,11 +874,11 @@ local map_stm_parsers = {
 				name = scope_declare(ctx, syntax_loc(ctx, j), id);
 			else
 				syntax_error(ctx, j, "expected function name after 'local function'");
-				name = node.error(syntax_loc(ctx, j));
+				name = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 			end
 
 			j, func = parse_func_body(ctx, j, def_start);
-			return j, node.decl(syntax_loc(ctx, i - 1), true, { name }, { func });
+			return j, { type = "decl", loc = syntax_loc(ctx, i - 1), pre = true, names = { name }, values = { func } } --[[@as node.decl]];
 		end
 
 		local names, values;
@@ -899,7 +899,7 @@ local map_stm_parsers = {
 		end
 
 
-		return j, node.decl(syntax_loc(ctx, i - 1), false, names, values);
+		return j, { type = "decl", loc = syntax_loc(ctx, i - 1), pre = false, names = names, values = values } --[[@as node.decl]];
 	end,
 	["function"] = function (ctx, i)
 		local j = i;
@@ -908,7 +908,7 @@ local map_stm_parsers = {
 		j, target = parse_exp_prefix(ctx, j, true);
 		if not target then
 			syntax_error(ctx, j, "expected function assign target");
-			target = node.error(syntax_loc(ctx, j));
+			target = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 
 		local args;
@@ -925,13 +925,13 @@ local map_stm_parsers = {
 				name = "<error>";
 			end
 
-			target = node.index(index_loc, target, node.str(name_loc, name));
+			target = { type = "index", loc = index_loc, obj = target, key = { type = "str", loc = name_loc, val = name } --[[@as node.str]] } --[[@as node.index]];
 		end
 
 		--- @cast target node.assign_target
 		j, func = parse_func_body(ctx, j, syntax_loc(ctx, i - 1), args);
 
-		return j, node.assign(syntax_loc(ctx, i - 1), { target }, { func });
+		return j, { type = "assign", loc = syntax_loc(ctx, i - 1), targets = { target }, values = { func } } --[[@as node.assign]];
 	end,
 
 	["::"] = function (ctx, i)
@@ -945,9 +945,9 @@ local map_stm_parsers = {
 		j, ok = parse_op(ctx, j, "::");
 		if not ok then syntax_error(ctx, j, "expected closing '::'") end
 
-		if not name then return j, node.error(syntax_loc(ctx, i)) --[[@as node.stm]] end
+		if not name then return j, { type = "error", loc = syntax_loc(ctx, i) } --[[@as node.stm]] end
 
-		local lbl = node.label(syntax_loc(ctx, i), name);
+		local lbl = { type = "label", loc = syntax_loc(ctx, i), name = name } --[[@as node.label]];
 
 		if ctx.scope.labels[name] then
 			syntax_error(ctx, j, "label '" .. name .. "' already defined");
@@ -964,13 +964,13 @@ local map_stm_parsers = {
 		j, name = parse_id(ctx, j);
 		if not name then
 			syntax_error(ctx, j, "expected goto target label name");
-			return j, node.error(syntax_loc(ctx, i)) --[[@as node.stm]];
+			return j, { type = "error", loc = syntax_loc(ctx, i) } --[[@as node.stm]];
 		end
 
 		if ctx.scope.labels[name] then
-			return j, node._goto(syntax_loc(ctx, i), ctx.scope.labels[name]);
+			return j, { type = "goto", loc = syntax_loc(ctx, i), target = ctx.scope.labels[name] } --[[@as node.goto]];
 		else
-			local gt = node._goto(syntax_loc(ctx, i), nil);
+			local gt = { type = "goto", loc = syntax_loc(ctx, i), target = nil } --[[@as node.goto]];
 			ctx.scope.gotos[gt] = name;
 			return j, gt;
 		end
@@ -1002,7 +1002,7 @@ local function finish_assign_values(ctx, i, targets)
 		values = {};
 	end
 
-	return j, node.assign(syntax_loc(ctx, i), targets, values);
+	return j, { type = "assign", loc = syntax_loc(ctx, i), targets = targets, values = values } --[[@as node.assign]];
 end
 local function finish_assign_targets(ctx, i, target)
 	local j = i;
@@ -1015,7 +1015,7 @@ local function finish_assign_targets(ctx, i, target)
 		j, target = parse_exp_prefix(ctx, j);
 		if not target then
 			syntax_error(ctx, j, "expected member expression or variable name");
-			target = node.error(syntax_loc(ctx, j));
+			target = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 		if target.type ~= "var" and target.type ~= "index" then
 			syntax_error(ctx, j, "expected member expression or variable name");
@@ -1073,13 +1073,17 @@ function parse_stm(ctx, i)
 		j, val = parse_exp(ctx, j);
 		if not val then
 			syntax_error(ctx, j, "expected value");
-			val = node.error(syntax_loc(ctx, j));
+			val = { type = "error", loc = syntax_loc(ctx, j) } --[[@as node.error]];
 		end
 
-		return j, node.assign(syntax_loc(ctx, i),
-			{ target --[[@as node.assign_target]] },
-			{ node.op(syntax_loc(ctx, i), ok, target, node.paren(syntax_loc(ctx, i), val)) }
-		);
+		return j, { type = "assign", loc = syntax_loc(ctx, i),
+			targets = { target --[[@as node.assign_target]] },
+			values = { { type = "op", loc = syntax_loc(ctx, i),
+				op = ok,
+				a = target,
+				b = { type = "paren", loc = syntax_loc(ctx, i), val = val } --[[@as node.paren]],
+			} --[[@as node.op]] },
+		} --[[@as node.assign]];
 	end
 
 	if target.type ~= "call" and target.type ~= "method" then

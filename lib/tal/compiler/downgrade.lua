@@ -45,9 +45,9 @@ local function polyfill(self, name, node)
 
 	local id = self.id_base .. "_" .. self.next_id[1];
 	self.next_id[1] = self.next_id[1] + 1;
-	local res_name = nodes.name(nil, id, false);
+	local res_name = { type = "name", name = id, global = false } --[[@as node.name]];
 
-	table.insert(self.parts, nodes.decl(nil, false, { res_name }, { node }));
+	table.insert(self.parts, { type = "decl", loc = nil, pre = false, names = { res_name }, values = { node } }) --[[@as node.decl]];
 	self.polyfills[name] = res_name;
 
 	return res_name;
@@ -84,7 +84,7 @@ function ctx_meta:label_tmp()
 
 	--- @cast i integer
 
-	local res = nodes.label(nil, "_" .. i);
+	local res = { type = "label", target = nil, name = "_" .. i } --[[@as node.label]];
 	self.scope.labels[res.name] = res;
 	return res;
 end
@@ -149,17 +149,20 @@ local walker = walk(
 	function (self, node, target, ctx)
 		if node.type == "var" then
 			if node.name.name == "_ENV" then
-				return nodes.call(node.loc,
-					nodes.var(node.loc, polyfill(ctx, "getfenv", polyfills.getfenv)),
-					nodes.int(node.loc, 1)
-				);
+				return { type = "call", loc = node.loc,
+					func = { type = "var", loc = node.loc, name = polyfill(ctx, "getfenv", polyfills.getfenv) } --[[@as node.var]],
+					args = { { type = "int", loc = node.loc, val = 1 } --[[@as node.int]] },
+				} --[[@as node.call]];
 			end
 
 
 			if node.name.global then
 				local env_var = ctx:scope_find "_ENV";
 				if env_var then
-					return nodes.index(node.loc, nodes.var(node.loc, env_var), nodes.str(node.loc, node.name.name));
+					return { type = "index", loc = node.loc,
+						obj = { type = "var", loc = node.loc, name = env_var } --[[@as node.var]],
+						key = { type = "str", loc = node.loc, val = node.name.name } --[[@as node.str]],
+					} --[[@as node.index]];
 				end
 			end
 
@@ -170,7 +173,10 @@ local walker = walk(
 				node.b = node.b and self:walk_exp(node.b, "multi", ctx);
 
 				local id = polyfill(ctx, "operator_" .. node.op, func);
-				return nodes.call(node.loc, nodes.var(node.loc, id), { node.a, node.b });
+				return { type = "call", loc = node.loc,
+					func = { type = "var", loc = node.loc, name = id } --[[@as node.var]],
+					args = { node.a, node.b },
+				} --[[@as node.call]];
 			end
 		end
 
