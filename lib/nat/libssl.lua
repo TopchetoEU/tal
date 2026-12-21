@@ -70,7 +70,7 @@ end
 
 --- @return nat.libssl.ssl_ctx
 function ssl.new_ctx()
-	return libssl.SSL_CTX_new(libssl.TLS_method());
+	return ffi.gc(libssl.SSL_CTX_new(libssl.TLS_method()), ssl_ctx.__gc) --[[@as nat.libssl.ssl_ctx]];
 end
 
 --- @class nat.libssl.bio: ffi.cdata*
@@ -78,6 +78,10 @@ local bio_index = {};
 bio_index.__index = bio_index;
 bio_index.__metatable = "nat.libssl.bio";
 local bio_type = ffi.metatype("BIO", bio_index);
+
+function bio_index:__gc()
+	return libssl.BIO_free(self);
+end
 
 --- @param n integer
 --- @param ptr ffi.cdata*
@@ -102,11 +106,11 @@ end
 
 --- @return nat.libssl.bio
 function ssl.new_bio()
-	return libssl.BIO_new(libssl.BIO_s_mem());
+	return ffi.gc(libssl.BIO_new(libssl.BIO_s_mem()), bio_index.__gc) --[[@as nat.libssl.bio]];
 end
 --- @return nat.libssl.bio
 function ssl.bio_from_str(data)
-	return libssl.BIO_new_mem_buf(data, #data);
+	return ffi.gc(libssl.BIO_new_mem_buf(data, #data), bio_index.__gc) --[[@as nat.libssl.bio]];
 end
 
 --- @class nat.libssl.x509: ffi.cdata*
@@ -202,7 +206,7 @@ end
 --- @param ctx? nat.libssl.ssl_ctx
 --- @return nat.libssl.ssl
 function ssl.new(ctx)
-	return libssl.SSL_new(ctx or ssl.ctx);
+	return ffi.gc(libssl.SSL_new(ctx or ssl.ctx), ssl_index.__gc) --[[@as nat.libssl.ssl]];
 end
 
 function ssl.err_msg(code)
@@ -249,7 +253,7 @@ function ssl.read_x509(bio, password)
 	local password_data = { pass = password };
 	local password_udata = objects.add(password_data);
 
-	local res = libssl.PEM_read_bio_X509(bio, nil, pass_password_cb, ffi.cast("void*", password_udata));
+	local res = ffi.gc(libssl.PEM_read_bio_X509(bio, nil, pass_password_cb, ffi.cast("void*", password_udata)), x509_index.__gc) --[[@as nat.libssl.x509]];
 	objects.del(password_udata);
 
 	if res == ffi.cast("void*", 0) then
@@ -270,7 +274,7 @@ function ssl.read_pkey(bio, password)
 	local password_data = { pass = password };
 	local password_udata = objects.add(password_data);
 
-	local res = libssl.PEM_read_bio_PrivateKey(bio, nil, pass_password_cb, ffi.cast("void*", password_udata));
+	local res = ffi.gc(libssl.PEM_read_bio_PrivateKey(bio, nil, pass_password_cb, ffi.cast("void*", password_udata)), pkey_index.__gc) --[[@as nat.libssl.pkey]];
 	objects.del(password_udata);
 
 	if res == ffi.cast("void*", 0) then

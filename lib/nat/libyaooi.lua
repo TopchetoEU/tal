@@ -397,12 +397,14 @@ yaooi.req.__index = yaooi.req;
 yaooi.req.__metatable = "nat.libyaooi.req";
 
 local req_type = ffi.metatype("struct yo_req", yaooi.req);
-local req_udata = field();
-local req_getres = field();
+--- @type table<integer, unknown>
+local req_udata = {};
+--- @type table<integer, fun(err?: any): ...>
+local req_getres = {};
 
 --- @param getres fun(err?: any): ...
 local function req_prep(req, getres)
-	req_getres:set(tonumber(ffi.cast("size_t", req)), getres);
+	req_getres[tonumber(ffi.cast("size_t", req))] = getres;
 	return req;
 end
 
@@ -412,7 +414,12 @@ end
 --- @return boolean? ok
 --- @return ...
 local function yo_sync_call(func, req, ...)
-	yo_assert(func(req, ...));
+	local code = func(req, ...);
+	if code ~= 0 then
+		req_udata[tonumber(ffi.cast("size_t", req))] = nil;
+		req_getres[tonumber(ffi.cast("size_t", req))] = nil;
+		yo_assert(code);
+	end
 	return function () return req:cancel() end;
 end
 
@@ -428,7 +435,10 @@ function yaooi.req:num()
 end
 
 function yaooi.req:udata()
-	return req_udata:get(tonumber(ffi.cast("size_t", self)));
+	local id = assert(tonumber(ffi.cast("size_t", self)));
+	local res = req_udata[id];
+	req_udata[id] = nil;
+	return res;
 end
 
 --- @param queue nat.libyaooi.queue
@@ -437,8 +447,8 @@ function yaooi.req.new(queue, udata)
 	local res = libyaooi.yo_req_new(queue);
 	if res == libc.NULL then error(errors.nomem) end
 
-	req_udata:set(tonumber(ffi.cast("size_t", res)), udata);
-	return res;
+	req_udata[tonumber(ffi.cast("size_t", res))] = udata;
+	return ffi.gc(res, yaooi.req.__gc) --[[@as nat.libyaooi.req]];
 end
 
 --- @class nat.libyaooi.queue: ffi.cdata*
@@ -471,18 +481,22 @@ function yaooi.queue:poll(deadline)
 
 	--- @type nat.libyaooi.req
 	local req = preq[0];
+	local ireq = assert(tonumber(ffi.cast("size_t", req)));
 	local code = assert(tonumber(pcode[0]));
+
+	local getres = req_getres[ireq];
+	req_getres[ireq] = nil;
 	if code == 0 then
-		return req, req_getres:get(tonumber(ffi.cast("size_t", req)))();
+		return req, getres();
 	else
-		return req, req_getres:get(tonumber(ffi.cast("size_t", req)))(toerr(code));
+		return req, getres(toerr(code));
 	end
 end
 --- @return nat.libyaooi.queue
 function yaooi.queue.new()
 	local res = libyaooi.yo_queue_new();
 	if res == libc.NULL then error(errors.nomem) end
-	return res;
+	return ffi.gc(res, yaooi.queue.__gc) --[[@as nat.libyaooi.queue]];
 end
 
 --- @return nat.libyaooi.fd
@@ -636,16 +650,16 @@ function yaooi.fd:stat(req)
 
 		return true, {
 			type = file_type,
-			mode = assert(tonumber(pres[0].mode)),
-			gid = assert(tonumber(pres[0].gid)),
-			uid = assert(tonumber(pres[0].uid)),
+			mode = tonumber(pres[0].mode),
+			gid = tonumber(pres[0].gid),
+			uid = tonumber(pres[0].uid),
 			atime = timenum(pres[0].atime),
 			ctime = timenum(pres[0].ctime),
 			mtime = timenum(pres[0].mtime),
-			size = assert(tonumber(pres[0].size)),
-			blksize = assert(tonumber(pres[0].blksize)),
-			inode = assert(tonumber(pres[0].inode)),
-			links = assert(tonumber(pres[0].links)),
+			size = tonumber(pres[0].size),
+			blksize = tonumber(pres[0].blksize),
+			inode = tonumber(pres[0].inode),
+			links = tonumber(pres[0].links),
 		};
 	end), self, pres);
 end
@@ -812,7 +826,7 @@ local enviter_type = ffi.metatype("struct yo_enviter", yaooi.enviter);
 function yaooi.enviter.new()
 	local res = libyaooi.yo_enviter_new();
 	if res == libc.NULL then error(errors.nomem) end
-	return res;
+	return ffi.gc(res, yaooi.enviter.__gc) --[[@as nat.libyaooi.enviter]];
 end
 --- @return string? pair
 function yaooi.enviter:next()
@@ -951,7 +965,7 @@ function yaooi.socket_accept(req, fd)
 
 	return yo_sync_call(libyaooi.yoa_socket_accept, req_prep(req, function (err)
 		if err then return false, err end
-		return true, pclient[0], addrstr(paddr[0]), assert(tonumber(pport[0]));
+		return true, pclient[0], addrstr(paddr[0]), tonumber(pport[0]);
 	end), fd, pclient, paddr, pport);
 end
 --- @param req nat.libyaooi.req
@@ -1013,7 +1027,7 @@ function yaooi.dns_getaddrinfo(req, name, flags)
 
 		local res = {};
 
-		for i = 1, assert(tonumber(pres[0].n)) do
+		for i = 1, tonumber(pres[0].n) do
 			table.insert(res, addrstr(pres[0].addr[i - 1]));
 		end
 
