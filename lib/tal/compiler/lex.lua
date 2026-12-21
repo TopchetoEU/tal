@@ -203,7 +203,7 @@ local function parse_hex(ctx, i)
 	local res = 0;
 	local any = false;
 
-	while j < ctx.n do
+	while j <= #ctx.src do
 		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 16 + c - chars.zero;
@@ -230,7 +230,7 @@ local function parse_dec(ctx, i)
 	local res = 0;
 	local any = false;
 
-	while j < ctx.n do
+	while j <= #ctx.src do
 		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 10 + c - chars.zero;
@@ -252,7 +252,7 @@ local function parse_fract(ctx, i)
 	local any = false;
 	local exp = 1;
 
-	while j < ctx.n do
+	while j <= #ctx.src do
 		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 10 + c - chars.zero;
@@ -274,7 +274,7 @@ local function parse_bin(ctx, i)
 	local res = 0;
 	local any = false;
 
-	while j < ctx.n do
+	while j <= #ctx.src do
 		local c = byte(ctx.src, j);
 		if c == chars.zero or c == chars.one then
 			res = res * 2 + c - chars.zero;
@@ -435,7 +435,7 @@ local function parse_number(ctx, i)
 		j, fract = parse_fract(ctx, j);
 	end
 
-	if j < ctx.n and (whole or fract) and byte(ctx.src, j) == chars.e then
+	if j <= #ctx.src and (whole or fract) and byte(ctx.src, j) == chars.e then
 		j = update_loc_flat(ctx, j, j + 1);
 
 		if byte(ctx.src, j) == chars.plus then
@@ -563,7 +563,7 @@ function lexer.parse(src, fname, strip)
 
 	while true do
 		i = skip_white(ctx, i);
-		if i >= ctx.n then break end
+		if i > #ctx.src then break end
 
 		local val;
 		local loc = curr_loc(ctx);

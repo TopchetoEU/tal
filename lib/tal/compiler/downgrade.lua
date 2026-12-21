@@ -111,7 +111,7 @@ function ctx_meta:scope_tmp()
 
 	--- @cast i integer
 
-	local res = nodes.name(nil, "_" .. i, false);
+	local res = { type = "name", name = "_" .. i, global = false } --[[@as node.name]];
 	self.scope.names["_" .. i] = res;
 	return res;
 end
@@ -214,12 +214,16 @@ local walker = walk(
 				node.values = self:walk_multiexp(node.values, #node.targets, ctx);
 
 				return {
-					nodes.decl(node.loc, false, { tmp });
+					{ type = "decl", loc = node.loc, pre = false, names = { tmp }, values = nil } --[[@as node.decl]],
 					node,
-					nodes.call(node.loc,
-						nodes.var(node.loc, polyfill(ctx, "setfenv", polyfills.setfenv)),
-						{ nodes.int(node.loc, 0), nodes.var(node.loc, tmp) }
-					),
+					{ type = "call", loc = node.loc,
+						func = { type = "var", loc = node.loc, name = polyfill(ctx, "setfenv", polyfills.setfenv) } --[[@as node.var]],
+						args = {
+							{ type = "int", loc = node.loc, val = 0 } --[[@as node.int]],
+							{ type = "var", loc = node.loc, name = tmp } --[[@as node.var]],
+						},
+					} --[[@as node.call]],
+
 				};
 			end
 		elseif node.type == "decl" then
@@ -298,11 +302,11 @@ local walker = walk(
 			return node;
 		elseif node.type == "continue" then
 			if not ctx.scope.cont then
-				error(syntax_err.new("continue used outside a loop", node.loc:get()));
+				error(syntax_err.new("continue used outside a loop", node.loc));
 			end
 
 			ctx.scope.cont.used = true;
-			return nodes._goto(node.loc, ctx.scope.cont.label);
+			return { type = "goto", loc = node.loc, target = ctx.scope.cont.label } --[[@as node.goto]];
 		elseif node.type == "label" then
 			ctx.scope.labels[node.name] = node;
 		end

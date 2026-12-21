@@ -122,7 +122,7 @@ local function parse_str(src, i, eol)
 	if not src:match("^['\"]", j) then return i end
 
 	-- TODO: expose module with generic whitespace-skippers and literal parsers, instead of doing *this*
-	local err, j, res = catch(lex.parse_string, "tal.errors.syntax", { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, i - 1);
+	local err, j, res = catch(lex.parse_string, "tal.errors.syntax", { src = src, row = 1, col = 1 }, i);
 	if err then
 		throw(i, errors.firstof(err, "tal.errors.syntax").msg);
 	end
@@ -152,7 +152,7 @@ local function parse_num(src, i, eol)
 	end
 
 	-- TODO: expose module with generic whitespace-skippers and literal parsers, instead of doing *this*
-	local err, j, kind, val = catch(lex.parse_number, "tal.errors.syntax", { lines = { 1 }, n = #src, src = ffi.cast("char*", src) }, j - 1);
+	local err, j, kind, val = catch(lex.parse_number, "tal.errors.syntax", { src = src, row = 1, col = 1 }, j);
 	if err then
 		local err = assert(errors.firstof(err, "tal.errors.syntax"));
 		if err.msg == "malformed number" then return i end
