@@ -1,125 +1,14 @@
 -- Pre-compiler module: Don't use non-standard syntax
 
 local buffer = require "string.buffer";
-local ffi = require "nat.ffi";
-local libc = require "nat.libc";
 local syntax_err = require "tal.errors.syntax_err";
 local loc = require "tal.errors.loc";
+local errors = require "tal.errors";
 local lexer = {};
 
-lexer.operators = {
-	AND = 1,
-	OR = 2,
-	NOT = 3,
-
-	CONCAT = 10,
-	LENGTH = 11,
-
-	ADD = 20,
-	SUB = 21,
-	MUL = 22,
-	DIV = 23,
-	IDIV = 24,
-	MOD = 25,
-	POW = 26,
-
-	B_AND = 30,
-	B_OR = 31,
-	B_XOR = 32,
-	B_SHL = 34,
-	B_SHR = 35,
-
-	EQ = 40,
-	NEQ = 41,
-	LEQ = 42,
-	GREQ = 43,
-	LE = 44,
-	GR = 45,
-
-	PAREN_OPEN = 50,
-	PAREN_CLOSE = 51,
-	BRACKET_OPEN = 52,
-	BRACKET_CLOSE = 53,
-	BRACE_OPEN = 54,
-	BRACE_CLOSE = 55,
-
-	SEMICOLON = 60,
-	COLON = 61,
-	LABEL = 63,
-	COMMA = 64,
-	DOT = 65,
-	SPREAD = 66,
-
-	ASSIGN = 70,
-	ASSIGN_ADD = 71,
-	ASSIGN_SUB = 72,
-	ASSIGN_MUL = 73,
-	ASSIGN_DIV = 74,
-	ASSIGN_IDIV = 75,
-	ASSIGN_MOD = 76,
-
-	ASSIGN_BAND = 80,
-	ASSIGN_BOR = 81,
-	ASSIGN_BXOR = 82,
-	ASSIGN_SHL = 83,
-	ASSIGN_SHR = 84,
-
-	END = 99,
-
-	WHILE = 100,
-	DO = 101,
-	FOR = 102,
-	IN = 103,
-	REPEAT = 104,
-	UNTIL = 105,
-	IF = 106,
-	ELSEIF = 107,
-	ELSE = 108,
-	THEN = 109,
-
-	BREAK = 110,
-	CONTINUE = 111,
-	GOTO = 112,
-	RETURN = 113,
-	LOCAL = 114,
-	FUNCTION = 115,
-	BEGIN = 116,
-
-	TRUE = 120,
-	FALSE = 121,
-	NIL = 122,
-};
-
-lexer.kw_map = {
-	["and"] = lexer.operators.AND,
-	["or"] = lexer.operators.OR,
-	["not"] = lexer.operators.NOT,
-
-	["end"] = lexer.operators.END,
-
-	["while"] = lexer.operators.WHILE,
-	["do"] = lexer.operators.DO,
-	["for"] = lexer.operators.FOR,
-	["in"] = lexer.operators.IN,
-	["repeat"] = lexer.operators.REPEAT,
-	["until"] = lexer.operators.UNTIL,
-	["if"] = lexer.operators.IF,
-	["elseif"] = lexer.operators.ELSEIF,
-	["else"] = lexer.operators.ELSE,
-	["then"] = lexer.operators.THEN,
-
-	["break"] = lexer.operators.BREAK,
-	["continue"] = lexer.operators.CONTINUE,
-	["goto"] = lexer.operators.GOTO,
-	["return"] = lexer.operators.RETURN,
-	["local"] = lexer.operators.LOCAL,
-	["function"] = lexer.operators.FUNCTION,
-	["begin"] = lexer.operators.BEGIN,
-
-	["true"] = lexer.operators.TRUE,
-	["false"] = lexer.operators.FALSE,
-	["nil"] = lexer.operators.NIL,
-};
+local byte = string.byte;
+local sub = string.sub;
+local find = string.find;
 
 local chars = {
 	backtick = string.byte "`",
@@ -183,219 +72,129 @@ local chars = {
 	nine = string.byte "9",
 };
 
-local op_chars = "+-*/%&|^<>=~!.:#,;(){}[]";
-local op_map = {
-	["="] = lexer.operators.ASSIGN,
-	[":"] = lexer.operators.COLON,
-	["."] = lexer.operators.DOT,
-	[","] = lexer.operators.COMMA,
-	[";"] = lexer.operators.SEMICOLON,
-
-	["("] = lexer.operators.PAREN_OPEN,
-	[")"] = lexer.operators.PAREN_CLOSE,
-	["["] = lexer.operators.BRACKET_OPEN,
-	["]"] = lexer.operators.BRACKET_CLOSE,
-	["{"] = lexer.operators.BRACE_OPEN,
-	["}"] = lexer.operators.BRACE_CLOSE,
-
-	["..."] = lexer.operators.SPREAD,
-	["::"] = lexer.operators.LABEL,
-
-	["//="] = lexer.operators.ASSIGN_IDIV,
-	["+="] = lexer.operators.ASSIGN_ADD,
-	["-="] = lexer.operators.ASSIGN_SUB,
-	["*="] = lexer.operators.ASSIGN_MUL,
-	["/="] = lexer.operators.ASSIGN_DIV,
-	["%="] = lexer.operators.ASSIGN_MOD,
-	["&="] = lexer.operators.ASSIGN_BAND,
-	["|="] = lexer.operators.ASSIGN_BOR,
-	["^="] = lexer.operators.ASSIGN_BXOR,
-	["<<="] = lexer.operators.ASSIGN_SHL,
-	[">>="] = lexer.operators.ASSIGN_SHR,
-
-	["<<"] = lexer.operators.B_SHL,
-	[">>"] = lexer.operators.B_SHR,
-
-	["<="] = lexer.operators.LEQ,
-	[">="] = lexer.operators.GREQ,
-	[">"] = lexer.operators.GR,
-	["<"] = lexer.operators.LE,
-	["=="] = lexer.operators.EQ,
-	["!="] = lexer.operators.NEQ,
-	["~="] = lexer.operators.NEQ,
-
-	["||"] = lexer.operators.OR,
-	["&&"] = lexer.operators.AND,
-	["!"] = lexer.operators.NOT,
-
-	[".."] = lexer.operators.CONCAT,
-	["**"] = lexer.operators.POW,
-	["//"] = lexer.operators.IDIV,
-	["+"] = lexer.operators.ADD,
-	["-"] = lexer.operators.SUB,
-	["*"] = lexer.operators.MUL,
-	["/"] = lexer.operators.DIV,
-	["%"] = lexer.operators.MOD,
-	["#"] = lexer.operators.LENGTH,
-
-	["&"] = lexer.operators.B_AND,
-	["|"] = lexer.operators.B_OR,
-	["^"] = lexer.operators.POW,
-	["~"] = lexer.operators.B_XOR,
+local operators = {
+	"=", ":", ".", ",", ";",
+	"(", ")", "[", "]", "{", "}",
+	"...", "::",
+	"//=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=",
+	"<<", ">>",
+	"<=", ">=", ">", "<", "==", "!=", "~=",
+	"||", "&&", "!",
+	"..", "**", "//", "+", "-", "*", "/", "%", "#",
+	"&", "|", "^", "~",
 };
 
-local old_error = error;
+local op_map = {};
+for _, op in ipairs(operators) do
+	op_map[op] = true;
+end
 
---- @param loc tal.compiler.loc_lazy
+--- @param loc tal.errors.loc
 --- @param msg string
 local function error(loc, msg)
-	old_error(syntax_err.new(msg, loc:get()));
-end
-
---- @class lex.str: lex.tok_base
---- @field type 'str'
---- @field val string
-
---- @class lex.int: lex.tok_base
---- @field type 'int'
---- @field val integer
-
---- @class lex.fl: lex.tok_base
---- @field type 'fl'
---- @field val number
-
---- @class lex.op: lex.tok_base
---- @field type 'op'
---- @field val integer
-
---- @class lex.id: lex.tok_base
---- @field type 'id'
---- @field val string
-
---- @alias tal.compiler.token lex.str | lex.int | lex.fl | lex.op | lex.id
-
---- @class lex.tok_base
---- @field loc tal.compiler.loc_lazy
-local token = {};
-token.__index = token;
-token.__metatable = "tal.compiler.token";
-
---- @param self tal.compiler.token
---- @param val? integer
-function token:is_op(val)
-	if self.type ~= "op" then return false end
-	if val and self.val ~= val then return false end
-
-	return true;
-end
---- @param self tal.compiler.token
-function token:is_assign_op()
-	if self.type ~= "op" then return false end
-	return self.val >= lexer.operators.ASSIGN and self.val <= lexer.operators.ASSIGN_SHR;
-end
---- @param self tal.compiler.token
---- @param val? string
-function token:is_id(val)
-	if self.type ~= "id" then return false end
-	if val and self.val ~= val then return false end
-
-	return true;
-end
---- @param self tal.compiler.token
---- @param val? string
-function token:is_str(val)
-	if self.type ~= "str" then return false end
-	if val and self.val ~= val then return false end
-
-	return true;
+	errors.throw(syntax_err.new(msg, loc));
 end
 
 --- @class lex.ctx
---- @field lines integer[]
---- @field src ffi.cdata*
+--- @field src string
 --- @field fname? string
---- @field n integer
+--- @field row integer
+--- @field col integer
 
---- @class tal.compiler.loc_lazy
---- @field lines integer[]
---- @field i integer
---- @field fname? string
---- @field _cache? tal.errors.loc
-local lazy_loc = {};
-lazy_loc.__index = lazy_loc;
-lazy_loc.__metatable = "tal.errors.loc_lazy";
+--- @param ctx lex.ctx
+local function curr_loc(ctx)
+	return loc.new(ctx.row, ctx.col, ctx.fname);
+end
+--- @param ctx lex.ctx
+--- @param i integer
+--- @param j integer
+--- @return integer
+local function update_loc(ctx, i, j)
+	if i == j then return j end
+	assert(i < j, "parser went backwards " .. i .. " -> " .. j);
 
---- @return tal.errors.loc
-function lazy_loc:get()
-	if self._cache then return self._cache end
+	local newlines = 0;
+	local newline_i;
 
-	local low = 1;
-	local high = #self.lines;
-	local row = 1;
+	while true do
+		local f = find(ctx.src, "\n", i);
+		if not f then break end
+		if f >= j then break end
 
-	while low <= high do
-		local mid = math.floor((low + high) / 2)
-		if self.lines[mid] < self.i then
-			row = mid;
-			low = mid + 1;
-		else
-			high = mid - 1;
-		end
+		newlines = newlines + 1;
+		newline_i = f;
+		i = f + 1;
 	end
 
-	local col = self.i - self.lines[row];
-	local res = loc.new(row, col, self.fname);
-	self._cache = res;
-	self.lines = nil;
-	self.fname = nil;
-	return res;
+	if newline_i then
+		ctx.row = ctx.row + newlines;
+		ctx.col = j - newline_i;
+	else
+		ctx.col = ctx.col + j - i;
+	end
+
+	return j;
+end
+--- @param ctx lex.ctx
+--- @param j integer
+--- @return integer
+local function update_loc_flat(ctx, i, j)
+	assert(i <= j, "parser went backwards " .. i .. " -> " .. j);
+	ctx.col = ctx.col + j - i;
+	return j;
 end
 
---- @param ctx lex.ctx
---- @param i integer
-local function find_loc(ctx, i)
-	return setmetatable({ fname = ctx.fname, lines = ctx.lines, i = i + 1 }, lazy_loc);
-end
+--- @class lex.str
+--- @field loc tal.errors.loc
+--- @field type "str"
+--- @field val string
 
---- @param ctx lex.ctx
+--- @class lex.int
+--- @field loc tal.errors.loc
+--- @field type "int"
+--- @field val integer
+
+--- @class lex.fl
+--- @field loc tal.errors.loc
+--- @field type "fl"
+--- @field val number
+
+--- @class lex.op
+--- @field loc tal.errors.loc
+--- @field type "op"
+--- @field val string
+
+--- @class lex.id
+--- @field loc tal.errors.loc
+--- @field type "id"
+--- @field val string
+
+--- @class lex.eof
+--- @field loc tal.errors.loc
+--- @field type "eof"
+
+--- @alias tal.compiler.token lex.str | lex.int | lex.fl | lex.op | lex.id | lex.eof
+
 --- @param i integer
---- @return integer, ffi.cdata*?, integer?
+--- @return integer, string?
 local function parse_longlit(ctx, i)
 	local j = i;
 
-	if j >= ctx.n or ctx.src[j] ~= chars.bracket_open then return j end
-	j = j + 1;
+	local f, l = find(ctx.src, "^%[=*%[", j);
+	if not f or not l then return i end
+	j = update_loc_flat(ctx, j, l + 1);
 
-	local eq = ctx.src + j;
-	local eq_n = 0;
+	local eq = sub(ctx.src, f + 1, l - 1);
 
-	while j < ctx.n and ctx.src[j] == chars.equals do
-		j = j + 1;
-		eq_n = eq_n + 1;
-	end
+	local data_f = j;
 
-	if j >= ctx.n or ctx.src[j] ~= chars.bracket_open then return j end
-	j = j + 1;
+	local f, l = find(ctx.src, "%]" .. eq .. "%]", j);
+	if not f or not l then error(curr_loc(ctx), "unterminated long literal") end
+	j = update_loc(ctx, j, l + 1);
 
-	local first = ctx.src + j;
+	local data_l = f - 1;
 
-	while true do
-		local find_i = libc.strnchr(ctx.src + j, chars.bracket_close, ctx.n - j);
-		if not find_i or find_i + 1 >= ctx.n then error(find_loc(ctx, ctx.n), "expected ']]'") end
-
-		j = j + find_i;
-		local n = ctx.src + j - first;
-		j = j + 1;
-
-		if j + eq_n < ctx.n and libc.strncmp(ctx.src + j, eq, eq_n) == 0 then
-			j = j + eq_n;
-
-			if j < ctx.n and ctx.src[j] == chars.bracket_close then
-				j = j + 1;
-				return j, first, n;
-			end
-		end
-	end
+	return j, sub(ctx.src, data_f, data_l);
 end
 
 --- @param i integer
@@ -405,7 +204,7 @@ local function parse_hex(ctx, i)
 	local any = false;
 
 	while j < ctx.n do
-		local c = ctx.src[j];
+		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 16 + c - chars.zero;
 			any = true;
@@ -423,7 +222,7 @@ local function parse_hex(ctx, i)
 	end
 
 	if not any then return i end
-	return j, res;
+	return update_loc_flat(ctx, i, j), res;
 end
 --- @param i integer
 local function parse_dec(ctx, i)
@@ -432,7 +231,7 @@ local function parse_dec(ctx, i)
 	local any = false;
 
 	while j < ctx.n do
-		local c = ctx.src[j];
+		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 10 + c - chars.zero;
 			any = true;
@@ -444,7 +243,7 @@ local function parse_dec(ctx, i)
 	end
 
 	if not any then return i end
-	return j, res;
+	return update_loc_flat(ctx, i, j), res;
 end
 --- @param i integer
 local function parse_fract(ctx, i)
@@ -454,7 +253,7 @@ local function parse_fract(ctx, i)
 	local exp = 1;
 
 	while j < ctx.n do
-		local c = ctx.src[j];
+		local c = byte(ctx.src, j);
 		if c >= chars.zero and c <= chars.nine then
 			res = res * 10 + c - chars.zero;
 			exp = exp * 10;
@@ -467,7 +266,7 @@ local function parse_fract(ctx, i)
 	end
 
 	if not any then return i end
-	return j, res / exp;
+	return update_loc_flat(ctx, i, j), res / exp;
 end
 --- @param i integer
 local function parse_bin(ctx, i)
@@ -476,7 +275,7 @@ local function parse_bin(ctx, i)
 	local any = false;
 
 	while j < ctx.n do
-		local c = ctx.src[j];
+		local c = byte(ctx.src, j);
 		if c == chars.zero or c == chars.one then
 			res = res * 2 + c - chars.zero;
 			any = true;
@@ -488,141 +287,140 @@ local function parse_bin(ctx, i)
 	end
 
 	if not any then return i end
-	return j, res;
+	return update_loc_flat(ctx, i, j), res;
 end
 
 --- @param i integer
 local function parse_escape_char(ctx, i, buff)
-	if ctx.src[i] == chars.a then
+	if i > #ctx.src then error(curr_loc(ctx), "unterminated string literal") end
+	if byte(ctx.src, i) == chars.a then
 		buff:put "\a";
-		return i + 1;
-	elseif ctx.src[i] == chars.b then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.b then
 		buff:put "\b";
-		return i + 1;
-	elseif ctx.src[i] == chars.f then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.f then
 		buff:put "\f";
-		return i + 1;
-	elseif ctx.src[i] == chars.n then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.n then
 		buff:put "\n";
-		return i + 1;
-	elseif ctx.src[i] == chars.r then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.r then
 		buff:put "\r";
-		return i + 1;
-	elseif ctx.src[i] == chars.t then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.t then
 		buff:put "\t";
-		return i + 1;
-	elseif ctx.src[i] == chars.v then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.v then
 		buff:put "\v";
-		return i + 1;
-	elseif ctx.src[i] == chars.quote then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.quote then
 		buff:put "\'";
-		return i + 1;
-	elseif ctx.src[i] == chars.dbquote then
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.dbquote then
 		buff:put "\"";
-		return i + 1;
-	elseif ctx.src[i] == chars.x then
-		local i, val = parse_hex(ctx, i + 1);
-		if not val then error(find_loc(ctx, i), "invalid \\x escape sequence") end
-		buff:put(string.char(val));
-		return i;
-	elseif ctx.src[i] == chars.u then
-		local j = i + 1;
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.backslash then
+		buff:put "\\";
+		return update_loc_flat(ctx, i, i + 1);
+	elseif byte(ctx.src, i) == chars.x then
+		local j, val = parse_hex(ctx, i + 1);
+		if not val then error(curr_loc(ctx), "invalid \\x escape sequence") end
 
-		if j >= ctx.n or ctx.src[j] ~= chars.brace_open then error(find_loc(ctx, i), "expected '{'") end
-		j = j + 1;
+		buff:put(string.char(val));
+		return update_loc_flat(ctx, i, j);
+	elseif byte(ctx.src, i) == chars.u then
+		local j = update_loc_flat(ctx, i, i + 1);
+
+		if byte(ctx.src, j) ~= chars.brace_open then error(curr_loc(ctx), "expected '{'") end
+		j = update_loc_flat(ctx, j, j + 1);
 
 		local j, val = parse_hex(ctx, j);
-		if not val then error(find_loc(ctx, i), "expected a hex number") end
+		if not val then error(curr_loc(ctx), "expected a hex number") end
 
-		if j >= ctx.n or ctx.src[j] ~= chars.brace_close then error(find_loc(ctx, i), "expected '}'") end
-		j = j + 1;
+		if byte(ctx.src, j) ~= chars.brace_close then error(curr_loc(ctx), "expected '}'") end
+		j = update_loc_flat(ctx, j, j + 1);
 
 		if val < 128 then
 			buff:put(string.char(val));
 			return j;
 		end
 
-		error(find_loc(ctx, i), "unicode escape sequences not supported yet");
+		error(curr_loc(ctx), "unicode escape sequences not supported yet");
 		-- return j, utf8.char(tonumber(val, 16));
-	elseif ctx.src[i] >= chars.zero and ctx.src[i] <= chars.nine then
+	elseif byte(ctx.src, i) >= chars.zero and byte(ctx.src, i) <= chars.nine then
 		local j, val = parse_dec(ctx, i);
 		assert(val);
 
-		if val >= 256 then error(find_loc(ctx, i), "decimal escape too large") end
+		if val >= 256 then error(curr_loc(ctx), "decimal escape too large") end
 		buff:put(string.char(val));
 		return j;
-	elseif ctx.src[i] == chars.z then
-		while i < ctx.n do
-			if
-				ctx.src[i] ~= chars.space and
-				ctx.src[i] ~= chars.tab and
-				ctx.src[i] ~= chars.newl and
-				ctx.src[i] ~= chars.bad_newl
-			then return i end
-
-			i = i + 1;
+	elseif byte(ctx.src, i) == chars.z then
+		local j = i;
+		while find(ctx.src, "^%s", j) do
+			if byte(ctx.src, j) == chars.newl then
+				ctx.row = ctx.row + 1;
+				ctx.col = 1;
+			else
+				ctx.col = ctx.col + 1;
+			end
+			j = j + 1;
 		end
-	elseif
-		ctx.src[i] == chars.quote or
-		ctx.src[i] == chars.dbquote or
-		ctx.src[i] == chars.backslash
-	then
-		buff:put(string.char(ctx.src[i]));
-		return i + 1;
+		return j;
 	else
-		error(find_loc(ctx, i), "illegal escape sequence in string");
+		error(curr_loc(ctx), "illegal escape sequence in string");
 	end
 end
 --- @param i integer
 local function parse_string(ctx, i)
-	local ll_i, ll, ll_n = parse_longlit(ctx, i);
-	if ll then return ll_i, ffi.string(ll, ll_n) end
+	local ll_i, ll = parse_longlit(ctx, i);
+	if ll then return ll_i, ll end
 
-	if
-		ctx.src[i] ~= chars.quote and
-		ctx.src[i] ~= chars.dbquote
-	then
+	local quote = byte(ctx.src, i);
+	if quote ~= chars.quote and quote ~= chars.dbquote then
 		return i;
 	end
-
-	local quote = ctx.src[i];
-	if not quote then return i end
-
-	i = i + 1;
+	local j = update_loc_flat(ctx, i, i + 1);
 
 	local res = buffer.new();
 
-	while i < ctx.n do
-		if ctx.src[i] == quote then
-			i = i + 1;
-			return i, res:tostring();
-		elseif ctx.src[i] == chars.backslash then
-			i = parse_escape_char(ctx, i + 1, res);
+	while true do
+		local f = find(ctx.src, "[\\\n\"\']", j);
+		if not f then error(curr_loc(ctx), "unterminated string literal") end
+
+		res:put(sub(ctx.src, j, f - 1));
+		j = update_loc_flat(ctx, j, f);
+
+		if byte(ctx.src, f) == quote then
+			j = update_loc_flat(ctx, j, f + 1);
+			return j, res:tostring();
+		elseif byte(ctx.src, f) == chars.backslash then
+			j = parse_escape_char(ctx, f + 1, res);
+		elseif byte(ctx.src, f) == chars.newl then
+			error(curr_loc(ctx), "illegal newline in string literal");
 		else
-			res:putcdata(ctx.src + i, 1);
-			i = i + 1;
+			res:put(sub(ctx.src, f, f));
+			j = update_loc_flat(ctx, j, f + 1);
 		end
 	end
-
-	error(find_loc(ctx, i), "unterminated string literal");
 end
 --- @param i integer
 local function parse_number(ctx, i)
 	local j = i;
 
-	if j + 1 < ctx.n and ctx.src[j] == chars.zero then
-		if ctx.src[j + 1] == chars.x or ctx.src[j + 1] == chars.x then
-			j = j + 2;
+	if byte(ctx.src, j) == chars.zero then
+		if byte(ctx.src, j + 1) == chars.x or byte(ctx.src, j + 1) == chars.X then
+			j = update_loc_flat(ctx, j, j + 2);
 			local j, hex = parse_hex(ctx, j);
-			if not hex then error(find_loc(ctx, j), "expected a hex number") end
+			if not hex then error(curr_loc(ctx), "expected a hex number") end
 
 			return j, "int", hex;
 		end
 
-		if ctx.src[j + 1] == chars.b or ctx.src[j + 1] == chars.B then
-			j = j + 2;
+		if byte(ctx.src, j + 1) == chars.b or byte(ctx.src, j + 1) == chars.B then
+			j = update_loc_flat(ctx, j, j + 2);
 			local j, hex = parse_bin(ctx, j);
-			if not hex then error(find_loc(ctx, j), "expected a binary number") end
+			if not hex then error(curr_loc(ctx), "expected a binary number") end
 
 			return j, "int", hex;
 		end
@@ -632,26 +430,29 @@ local function parse_number(ctx, i)
 
 	j, whole = parse_dec(ctx, j);
 
-	if ctx.src[j] == chars.dot then
-		j = j + 1;
+	if byte(ctx.src, j) == chars.dot then
+		j = update_loc_flat(ctx, j, j + 1);
 		j, fract = parse_fract(ctx, j);
 	end
 
-	if j < ctx.n and (whole or fract) and ctx.src[j] == chars.e then
-		j = j + 1;
+	if j < ctx.n and (whole or fract) and byte(ctx.src, j) == chars.e then
+		j = update_loc_flat(ctx, j, j + 1);
 
-		if ctx.src[j] == chars.plus then
-			j = j + 1;
-		elseif ctx.src[j] == chars.dash then
+		if byte(ctx.src, j) == chars.plus then
+			j = update_loc_flat(ctx, j, j + 1);
+		elseif byte(ctx.src, j) == chars.dash then
+			j = update_loc_flat(ctx, j, j + 1);
 			e_neg = true;
-			j = j + 1;
 		end
 
 		j, e = parse_dec(ctx, j);
-		if not e then error(find_loc(ctx, j), "malformed number") end
+		if not e then error(curr_loc(ctx), "malformed number") end
 	end
 
-	if not whole and not fract then return i end
+	if not whole and not fract then
+		ctx.col = ctx.col + i - j;
+		return i;
+	end
 
 	local res = (whole or 0) + (fract or 0);
 	local exp = 1;
@@ -681,99 +482,68 @@ local function parse_number(ctx, i)
 end
 --- @param i integer
 local function parse_id(ctx, i)
-	local start = ctx.src + i;
-	local n = 0;
+	local _, l = find(ctx.src, "^[a-zA-Z_][a-zA-Z_0-9]*", i);
+	if not l then return i end
 
-	local first = true;
-	while i < ctx.n do
-		local c = ctx.src[i];
-		if not (
-			c >= chars.a and c <= chars.z or
-			c >= chars.A and c <= chars.Z or
-			c == chars.underscore or
-			(not first and c >= chars.zero and c <= chars.nine)
-		) then break end
-
-		n = n + 1;
-		i = i + 1;
-		first = false;
-	end
-
-	if n == 0 then return i end
-
-	return i, ffi.string(start, n);
+	return update_loc_flat(ctx, i, l + 1), sub(ctx.src, i, l);
 end
 --- @param i integer
 local function parse_op(ctx, i)
-	local j = i;
 	local res;
+	local j = i;
 
-	while j < ctx.n do
-		local new_res = op_map[ffi.string(ctx.src + i, j - i + 1)];
-		if not new_res then break end
+	while j <= #ctx.src do
+		local new_res = sub(ctx.src, i, j);
+		if not op_map[new_res] then break end
 
 		j = j + 1;
 		res = new_res;
 	end
 
 	if not res then return i end
-	return j, res;
-end
-
-local function mktok(type, loc, val)
-	return setmetatable({ type = type, loc = loc, val = val }, token);
+	return update_loc_flat(ctx, i, i + #res), res;
 end
 
 --- @param ctx lex.ctx
 --- @param i integer
 --- @return integer
 local function skip_white(ctx, i)
-	while i < ctx.n do
-		if libc.strnchr(" \t\n\r", ctx.src[i], 4) then
+	while true do
+		local _, l = find(ctx.src, "^[ \t\r]*", i);
+		if l then i = update_loc_flat(ctx, i, l + 1) end
+
+		if byte(ctx.src, i) == chars.newl then
+			ctx.row = ctx.row + 1;
+			ctx.col = 1;
 			i = i + 1;
-		elseif
-			i == 0 and libc.strncmp(ctx.src, "#!", ctx.n - i, 2) == 0
-		then
-			local find_i = libc.strnchr(ctx.src + i + 2, chars.newl, ctx.n - i - 2);
-			if not find_i then return ctx.n end
-			i = i + 2 + find_i;
-		elseif libc.strncmp(ctx.src + i, "--[[", ctx.n - i, 4) == 0 then
+		elseif find(ctx.src, "^%-%-%[=*%[", i) then
 			i = parse_longlit(ctx, i + 2);
-		elseif libc.strncmp(ctx.src + i, "--", ctx.n - i, 2) == 0 then
-			local find_i = libc.strnchr(ctx.src + i + 2, chars.newl, ctx.n - i - 2);
-			if not find_i then return ctx.n end
-			i = i + 2 + find_i;
+		elseif find(ctx.src, "^%-%-", i) then
+			local _, l = find(ctx.src, "^[^\n]*", i + 2);
+			i = update_loc_flat(ctx, i, (l or #ctx.src) + 1);
 		else
 			return i;
 		end
 	end
-
-	return i;
 end
 
-local function parse_one(ctx, i, strip)
+--- @return integer, tal.compiler.token
+local function parse_one(ctx, i)
 	local val, kind;
-	local start_i = i;
 
 	i, val = parse_string(ctx, i);
-	if val then return i, mktok("str", not strip and find_loc(ctx, start_i) or nil, val) end
+	if val then return i, { type = "str", val = val } end
 
 	i, kind, val = parse_number(ctx, i);
-	if val then return i, mktok(kind, not strip and find_loc(ctx, start_i) or nil, val) end
+	if val then return i, { type = kind, val = val } end
 
 	i, val = parse_id(ctx, i);
-	if val then
-		if lexer.kw_map[val] then
-			return i, mktok("op", not strip and find_loc(ctx, start_i) or nil, lexer.kw_map[val]);
-		else
-			return i, mktok("id", not strip and find_loc(ctx, start_i) or nil, val);
-		end
-	end
+	if val then return i, { type = "id", val = val } end
 
 	i, val = parse_op(ctx, i);
-	if val then return i, mktok("op", not strip and find_loc(ctx, start_i) or nil, val) end
+	if val then return i, { type = "op", val = val } end
 
-	error(find_loc(ctx, i), "unknown syntax");
+	error(curr_loc(ctx), "unknown syntax");
 end
 
 --- @param src string
@@ -782,12 +552,13 @@ end
 --- @return tal.compiler.token[]
 function lexer.parse(src, fname, strip)
 	--- @type lex.ctx
-	local ctx = { lines = { 0 }, n = #src, src = ffi.cast("const unsigned char*", src), fname = fname };
+	local ctx = { n = #src, src = src, fname = fname, row = 1, col = 1 };
 	local res = {};
 	local i = 0;
 
-	for line_i in src:gmatch "()\n" do
-		table.insert(ctx.lines, line_i);
+	if sub(ctx.src, 1, 2) == "#!" then
+		local _, l = find(ctx.src, "^[^\n]*", 1);
+		i = l or #ctx.src + 1;
 	end
 
 	while true do
@@ -795,9 +566,20 @@ function lexer.parse(src, fname, strip)
 		if i >= ctx.n then break end
 
 		local val;
-		i, val = parse_one(ctx, i, strip);
+		local loc = curr_loc(ctx);
+		i, val = parse_one(ctx, i);
+		val.loc = loc;
 		table.insert(res, val);
+
+		if val.type == "op" then
+			for j = 2, #val.val do
+				table.insert(res, { type = "op", val = sub(val.val, j, -1), loc = loc });
+			end
+		end
+
 	end
+
+	table.insert(res, { type = "eof", loc = curr_loc(ctx) });
 
 	return res;
 end

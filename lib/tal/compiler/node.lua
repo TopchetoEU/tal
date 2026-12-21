@@ -3,7 +3,7 @@
 local node = {};
 
 --- @class node.base
---- @field loc? tal.compiler.loc_lazy
+--- @field loc? tal.errors.loc
 
 --- @class node.error: node.base
 --- @field type "error"
@@ -100,7 +100,7 @@ local node = {};
 
 --- @class node.func: node.base
 --- @field type "func"
---- @field def_end? tal.compiler.loc_lazy
+--- @field def_end? tal.errors.loc
 --- @field args node.name[]
 --- @field var boolean
 --- @field body node.body
@@ -194,43 +194,43 @@ function node.body(arr)
 	return arr --[[@as node.body]];
 end
 
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node.error(loc)
 	return { type = "error", loc = loc } --[[@as node.error]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param pre? boolean If the variables are declared before or after the values
 --- @param values? node.exp[]
 function node.decl(loc, pre, names, values)
 	return { type = "decl", loc = loc, pre = pre or false, names = names, values = values } --[[@as node.decl]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param targets node.assign_target[]
 --- @param values node.exp[]
 function node.assign(loc, targets, values)
 	return { type = "assign", loc = loc, targets = targets, values = values } --[[@as node.assign]];
 end
 
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param conds node.exp[]
 --- @param bodies node.body[]
 --- @param default? node.body
 function node._if(loc, conds, bodies, default)
 	return { type = "if", loc = loc, conds = conds, bodies = bodies, default = default } --[[@as node.if]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param cond node.exp
 --- @param body node.body
 function node._while(loc, cond, body)
 	return { type = "while", loc = loc, cond = cond, body = body } --[[@as node.while]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param cond node.exp
 --- @param body node.body
 function node._repeat(loc, cond, body)
 	return { type = "repeat", loc = loc, cond = cond, body = body } --[[@as node.repeat]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param name node.name
 --- @param first node.exp
 --- @param last node.exp
@@ -239,36 +239,36 @@ end
 function node._for(loc, name, first, last, step, body)
 	return { type = "for", loc = loc, name = name, first = first, last = last, step = step, body = body } --[[@as node.for]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param names node.name[]
 --- @param values node.exp[]
 --- @param body node.body
 function node.for_in(loc, names, values, body)
 	return { type = "for_in", loc = loc, names = names, values = values, body = body } --[[@as node.for_in]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param body node.body
 function node.scope(loc, body)
 	return { type = "scope", loc = loc, body = body } --[[@as node.scope]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param vals node.exp
 function node._return(loc, vals)
 	return { type = "return", loc = loc, vals = vals } --[[@as node.return]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node._break(loc)
 	return { type = "break", loc = loc } --[[@as node.break]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node._continue(loc)
 	return { type = "continue", loc = loc } --[[@as node.continue]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node._goto(loc, target)
 	return { type = "goto", target = target, loc = loc } --[[@as node.goto]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param name string
 function node.label(loc, name)
 	return { type = "label", name = name, loc = loc } --[[@as node.label]];
@@ -283,35 +283,35 @@ end
 function node.var(loc, name)
 	return { type = "var", loc = loc, name = name } --[[@as node.var]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node.args(loc)
 	return { type = "args", loc = loc } --[[@as node.args]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 function node._nil(loc)
 	return { type = "nil", loc = loc } --[[@as node.nil]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param val boolean
 function node.bool(loc, val)
 	return { type = "bool", loc = loc, val = val } --[[@as node.bool]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param val string
 function node.str(loc, val)
 	return { type = "str", loc = loc, val = val } --[[@as node.str]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param val integer
 function node.int(loc, val)
 	return { type = "int", loc = loc, val = val } --[[@as node.int]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param val number
 function node.fl(loc, val)
 	return { type = "fl", loc = loc, val = val } --[[@as node.fl]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param op integer
 --- @param a node.exp
 --- @param b? node.exp
@@ -319,13 +319,13 @@ function node.op(loc, op, a, b)
 	return { type = "op", loc = loc, op = op, a = a, b = b } --[[@as node.op]];
 end
 
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param val node.exp
 function node.paren(loc, val)
 	return { type = "paren", loc = loc, val = val } --[[@as node.paren]];
 end
---- @param loc? tal.compiler.loc_lazy
---- @param def_end? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
+--- @param def_end? tal.errors.loc
 --- @param args node.name[]
 --- @param var boolean
 --- @param body node.body
@@ -333,20 +333,20 @@ function node.func(loc, def_end, args, var, body)
 	return { type = "func", loc = loc, def_end = def_end, args = args, var = var, body = body } --[[@as node.func]];
 end
 
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param func node.exp
 --- @param args node.exp[]
 function node.call(loc, func, args)
 	return { type = "call", loc = loc, func = func, args = args } --[[@as node.call]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param obj node.exp
 --- @param name string
 --- @param args node.exp[]
 function node.method(loc, obj, name, args)
 	return { type = "method", loc = loc, obj = obj, name = name, args = args } --[[@as node.method]];
 end
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param keys node.exp[]
 --- @param vals node.exp[]
 --- @param arr node.exp[]
@@ -354,7 +354,7 @@ function node.table(loc, keys, vals, arr)
 	return { type = "table", loc = loc, keys = keys, vals = vals, arr = arr } --[[@as node.table]];
 end
 
---- @param loc? tal.compiler.loc_lazy
+--- @param loc? tal.errors.loc
 --- @param obj node.exp
 --- @param key node.exp
 function node.index(loc, obj, key)

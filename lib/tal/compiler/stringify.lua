@@ -54,15 +54,11 @@ function ctx_meta:suffix(val)
 	self.buff:put(val);
 	return self;
 end
---- @param loc? tal.compiler.loc_lazy | tal.errors.loc
+--- @param loc? tal.errors.loc
 --- @param val string
 function ctx_meta:emit(loc, val)
 	self.lines = self.lines + 1;
-	if loc and loc.get then
-		self.map[self.lines] = loc:get();
-	else
-		self.map[self.lines] = loc --[[@as tal.errors.loc]];
-	end
+	self.map[self.lines] = loc --[[@as tal.errors.loc]];
 
 	if #self.buff == 0 then
 		return self:suffix(val);

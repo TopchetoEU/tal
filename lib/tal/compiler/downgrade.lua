@@ -17,18 +17,18 @@ local syntax_err = require "tal.errors.syntax_err";
 --- @field labels table<string, node.label>
 
 local interop_funcs = {
-	[nodes.ops.POW] = syntax.parse_exp("math.pow", "=<internal[^]>", true),
+	[nodes.ops.POW] = syntax.parse_exp("math.pow", "=<internal[pow]>", true),
 
-	[nodes.ops.B_NEG] = syntax.parse_exp("bit.bnot", "=<internal[~]>", true),
+	[nodes.ops.B_NEG] = syntax.parse_exp("bit.bnot", "=<internal[bnot]>", true),
 	[nodes.ops.IDIV] = syntax.parse_exp([[function (a, b)
 		return math.floor(a / b);
-	end]], "=<internal>", true), -- TODO: to be done
+	end]], "=<internal[idiv]>", true), -- TODO: to be done
 
-	[nodes.ops.B_SHL] = syntax.parse_exp("bit.lshift", "=<internal[<<]>", true),
-	[nodes.ops.B_SHR] = syntax.parse_exp("bit.rshift", "=<internal[>>]>", true),
-	[nodes.ops.B_AND] = syntax.parse_exp("bit.band", "=<internal[&]>", true),
-	[nodes.ops.B_OR] = syntax.parse_exp("bit.bor", "=<internal[|]>", true),
-	[nodes.ops.B_XOR] = syntax.parse_exp("bit.bxor", "=<internal[~]>", true),
+	[nodes.ops.B_SHL] = syntax.parse_exp("bit.lshift", "=<internal[lsh]>", true),
+	[nodes.ops.B_SHR] = syntax.parse_exp("bit.rshift", "=<internal[rsh]>", true),
+	[nodes.ops.B_AND] = syntax.parse_exp("bit.band", "=<internal[and]>", true),
+	[nodes.ops.B_OR] = syntax.parse_exp("bit.bor", "=<internal[or]>", true),
+	[nodes.ops.B_XOR] = syntax.parse_exp("bit.bxor", "=<internal[xor]>", true),
 };
 local polyfills = {
 	getfenv = syntax.parse_exp("getfenv", "=<internal.getfenv>", true),

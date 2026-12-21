@@ -5,113 +5,73 @@ local node = require "tal.compiler.node";
 local errors = require "tal.errors";
 local syntax_err = require "tal.errors.syntax_err";
 
-local OP_AND = lex.operators.AND;
-local OP_OR = lex.operators.OR;
-local OP_NOT = lex.operators.NOT;
-local OP_CONCAT = lex.operators.CONCAT;
-local OP_LENGTH = lex.operators.LENGTH;
-local OP_ADD = lex.operators.ADD;
-local OP_SUB = lex.operators.SUB;
-local OP_MUL = lex.operators.MUL;
-local OP_DIV = lex.operators.DIV;
-local OP_IDIV = lex.operators.IDIV;
-local OP_MOD = lex.operators.MOD;
-local OP_POW = lex.operators.POW;
-local OP_B_AND = lex.operators.B_AND;
-local OP_B_OR = lex.operators.B_OR;
-local OP_B_XOR = lex.operators.B_XOR;
-local OP_B_SHL = lex.operators.B_SHL;
-local OP_B_SHR = lex.operators.B_SHR;
-local OP_EQ = lex.operators.EQ;
-local OP_NEQ = lex.operators.NEQ;
-local OP_LEQ = lex.operators.LEQ;
-local OP_GREQ = lex.operators.GREQ;
-local OP_LE = lex.operators.LE;
-local OP_GR = lex.operators.GR;
-local OP_PAREN_OPEN = lex.operators.PAREN_OPEN;
-local OP_PAREN_CLOSE = lex.operators.PAREN_CLOSE;
-local OP_BRACKET_OPEN = lex.operators.BRACKET_OPEN;
-local OP_BRACKET_CLOSE = lex.operators.BRACKET_CLOSE;
-local OP_BRACE_OPEN = lex.operators.BRACE_OPEN;
-local OP_BRACE_CLOSE = lex.operators.BRACE_CLOSE;
-local OP_SEMICOLON = lex.operators.SEMICOLON;
-local OP_COLON = lex.operators.COLON;
-local OP_ARROW = lex.operators.ARROW;
-local OP_LABEL = lex.operators.LABEL;
-local OP_COMMA = lex.operators.COMMA;
-local OP_DOT = lex.operators.DOT;
-local OP_SPREAD = lex.operators.SPREAD;
-local OP_ASSIGN = lex.operators.ASSIGN;
-local OP_ASSIGN_ADD = lex.operators.ASSIGN_ADD;
-local OP_ASSIGN_SUB = lex.operators.ASSIGN_SUB;
-local OP_ASSIGN_MUL = lex.operators.ASSIGN_MUL;
-local OP_ASSIGN_DIV = lex.operators.ASSIGN_DIV;
-local OP_ASSIGN_IDIV = lex.operators.ASSIGN_IDIV;
-local OP_ASSIGN_MOD = lex.operators.ASSIGN_MOD;
-local OP_ASSIGN_BAND = lex.operators.ASSIGN_BAND;
-local OP_ASSIGN_BOR = lex.operators.ASSIGN_BOR;
-local OP_ASSIGN_BXOR = lex.operators.ASSIGN_BXOR;
-local OP_ASSIGN_SHL = lex.operators.ASSIGN_SHL;
-local OP_ASSIGN_SHR = lex.operators.ASSIGN_SHR;
-local OP_END = lex.operators.END;
-local OP_WHILE = lex.operators.WHILE;
-local OP_DO = lex.operators.DO;
-local OP_FOR = lex.operators.FOR;
-local OP_IN = lex.operators.IN;
-local OP_REPEAT = lex.operators.REPEAT;
-local OP_UNTIL = lex.operators.UNTIL;
-local OP_IF = lex.operators.IF;
-local OP_ELSEIF = lex.operators.ELSEIF;
-local OP_ELSE = lex.operators.ELSE;
-local OP_THEN = lex.operators.THEN;
-local OP_BREAK = lex.operators.BREAK;
-local OP_CONTINUE = lex.operators.CONTINUE;
-local OP_GOTO = lex.operators.GOTO;
-local OP_RETURN = lex.operators.RETURN;
-local OP_LOCAL = lex.operators.LOCAL;
-local OP_FUNCTION = lex.operators.FUNCTION;
-local OP_BEGIN = lex.operators.BEGIN;
-local OP_TRUE = lex.operators.TRUE;
-local OP_FALSE = lex.operators.FALSE;
-local OP_NIL = lex.operators.NIL;
-
 local bin_op_map = {
-	[OP_POW] = node.ops.POW,
+	["^"] = node.ops.POW,
 
-	[OP_ADD] = node.ops.ADD,
-	[OP_SUB] = node.ops.SUB,
-	[OP_MUL] = node.ops.MUL,
-	[OP_DIV] = node.ops.DIV,
-	[OP_MOD] = node.ops.MOD,
-	[OP_IDIV] = node.ops.IDIV,
+	["+"] = node.ops.ADD,
+	["-"] = node.ops.SUB,
+	["*"] = node.ops.MUL,
+	["/"] = node.ops.DIV,
+	["%"] = node.ops.MOD,
+	["//"] = node.ops.IDIV,
 
-	[OP_CONCAT] = node.ops.CAT,
+	[".."] = node.ops.CAT,
 
-	[OP_GREQ] = node.ops.GREQ,
+	["<<"] = node.ops.B_SHL,
+	[">>"] = node.ops.B_SHR,
+	["&"] = node.ops.B_AND,
+	["|"] = node.ops.B_OR,
+	["~"] = node.ops.B_XOR,
 
-	[OP_B_SHL] = node.ops.B_SHL,
-	[OP_B_SHR] = node.ops.B_SHR,
-	[OP_B_AND] = node.ops.B_AND,
-	[OP_B_OR] = node.ops.B_OR,
-	[OP_B_XOR] = node.ops.B_XOR,
+	["=="] = node.ops.EQ,
+	["~="] = node.ops.NEQ,
+	["!="] = node.ops.NEQ,
+	["<"] = node.ops.LE,
+	[">"] = node.ops.GR,
+	["<="] = node.ops.LEQ,
+	[">="] = node.ops.GREQ,
 
-	[OP_EQ] = node.ops.EQ,
-	[OP_NEQ] = node.ops.NEQ,
-	[OP_LE] = node.ops.LE,
-	[OP_GR] = node.ops.GR,
-	[OP_LEQ] = node.ops.LEQ,
-	[OP_GREQ] = node.ops.GREQ,
-
-	[OP_AND] = node.ops.AND,
-	[OP_OR] = node.ops.OR,
+	["and"] = node.ops.AND,
+	["&&"] = node.ops.AND,
+	["or"] = node.ops.OR,
+	["||"] = node.ops.OR,
 };
 
 local un_op_map = {
-	[OP_LENGTH] = node.ops.LEN,
-	[OP_SUB] = node.ops.NEG,
-	[OP_B_XOR] = node.ops.B_NEG,
-	[OP_NOT] = node.ops.NOT,
+	["#"] = node.ops.LEN,
+	["-"] = node.ops.NEG,
+	["~"] = node.ops.B_NEG,
+	["not"] = node.ops.NOT,
+	["!"] = node.ops.NOT,
 };
+
+local banned_ids = {
+	["and"] = true,
+	["or"] = true,
+	["not"] = true,
+	["true"] = true,
+	["false"] = true,
+	["nil"] = true,
+
+	["if"] = true,
+	["elseif"] = true,
+	["then"] = true,
+	["else"] = true,
+	["while"] = true,
+	["repeat"] = true,
+	["until"] = true,
+	["for"] = true,
+	["in"] = true,
+	["do"] = true,
+	["return"] = true,
+	["break"] = true,
+	["continue"] = true,
+	["local"] = true,
+	["function"] = true,
+	["begin"] = true,
+	["goto"] = true,
+	["end"] = true,
+}
 
 --- @class syntax.scope
 --- @field gotos table<node.goto, string>
@@ -137,7 +97,7 @@ local function syntax_error(ctx, i, msg)
 		loc = ctx.toks[i].loc;
 	end
 
-	table.insert(ctx.errs, syntax_err.new(msg, loc:get()));
+	table.insert(ctx.errs, syntax_err.new(msg, loc));
 end
 
 local function syntax_loc(ctx, i)
@@ -188,24 +148,64 @@ local function scope_lookup(ctx, name)
 	return ctx.glob.vars[name];
 end
 
+--- @param ctx syntax.ctx
+--- @param i integer
+local function parse_id(ctx, i)
+	if ctx.toks[i].type ~= "id" then return i end
+	if banned_ids[ctx.toks[i].val] then return i end
+	return i + 1, ctx.toks[i].val --[[@as string]];
+end
+--- @param ctx syntax.ctx
+--- @param i integer
+--- @param op string
+local function parse_op(ctx, i, op)
+	if ctx.toks[i].type == "id" then
+		if op == ctx.toks[i].val then return i + 1, op end
+	elseif ctx.toks[i].type == "op" then
+		if ctx.toks[i].val:sub(1, #op) == op then return i + #op, op end
+	end
+
+	return i;
+end
+--- @generic T
+--- @param ctx syntax.ctx
+--- @param i integer
+--- @param map table<string, T>
+--- @return integer, T?
+local function parse_op_map(ctx, i, map)
+	if ctx.toks[i].type == "id" then
+		local op = map[ctx.toks[i].val];
+		if op then return i + 1, op end
+	end
+
+	if ctx.toks[i].type == "op" then
+		for j = #ctx.toks[i].val, 1, -1 do
+			local curr = ctx.toks[i].val:sub(1, j);
+			if map[curr] then return i + #curr, map[curr] end
+		end
+	end
+
+	return i;
+end
+
 local function parse_name_list(ctx, i)
 	local j = i;
 	--- @type node.name[]
 	local res = {};
 
 	while true do
-		if not ctx.toks[j] or not ctx.toks[j]:is_id() then
+		local name, ok;
+		j, name = parse_id(ctx, j);
+		if not name then
 			if #res == 0 then return i end
-			syntax_error(ctx, j, "expected identifier");
+			syntax_error(ctx, j, "expected identifier a");
 			break;
 		end
 
-		local name = ctx.toks[j].val --[[@as string]];
 		table.insert(res, scope_declare(ctx, syntax_loc(ctx, j), name));
-		j = j + 1;
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_COMMA) then break end
-		j = j + 1;
+		j, ok = parse_op(ctx, j, ",");
+		if not ok then break end
 	end
 
 	return j, res;
@@ -218,73 +218,69 @@ local function finish_labels(ctx)
 		if target then
 			gt.target = target;
 		else
-			table.insert(ctx.errs, syntax_err.new("no visible label '" .. gt_name .. "'", gt.loc:get()));
+			table.insert(ctx.errs, syntax_err.new("no visible label '" .. gt_name .. "'", gt.loc));
 		end
 	end
 end
 
---- @param init_args? string[]
-local function parse_func_body(ctx, i, def_start, init_args, no_args)
+--- @param init_arg? string
+local function parse_func_body(ctx, i, def_start, init_arg, no_args)
 	local j = i;
 	local args = {};
 	local first = false;
 	local var = false;
-	local body;
+	local body, ok;
 
 	scope_begin(ctx);
 	ctx.scope.gotos = {};
 	ctx.scope.labels = {};
 
-	if init_args then
-		for i = 1, #init_args do
-			table.insert(args, scope_declare(ctx, syntax_loc(ctx, j), init_args[i]));
-		end
+	if init_arg then
+		table.insert(args, scope_declare(ctx, syntax_loc(ctx, j), init_arg));
 	end
 
 	if not no_args then
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_PAREN_OPEN) then
-			syntax_error(ctx, j, "expected open paren");
-		else
-			j = j + 1;
-		end
+		j, ok = parse_op(ctx, j, "(");
+		if not ok then syntax_error(ctx, j, "expected open paren") end
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-			j = j + 1;
-		else
+		j, ok = parse_op(ctx, j, ")");
+		if not ok then
 			while true do
-				if ctx.toks[j] and ctx.toks[j]:is_id() then
-					table.insert(args, scope_declare(ctx, syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]));
+				local id;
+				j, id = parse_id(ctx, j);
+				if id then
+					table.insert(args, scope_declare(ctx, syntax_loc(ctx, j), id));
 					first = true;
-					j = j + 1;
 
-					if ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-						j = j + 1;
+					j, ok = parse_op_map(ctx, j, { [")"] = ")", [","] = "," });
+
+					if ok == ")" then
 						break;
-					elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-						j = j + 1;
-					else
+					elseif ok ~= "," then
 						syntax_error(ctx, j, "expected ',' or ')'");
 					end
-				elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_SPREAD) then
-					var = true;
-					first = true;
-					j = j + 1;
-
-					if ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-						j = j + 1;
-						break;
-					elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-						j = j + 1;
-						syntax_error(ctx, j, "no arguments allowed after '...'");
-					else
-						syntax_error(ctx, j, "expected ',' or ')'");
-					end
-				elseif first then
-					syntax_error(ctx, j, "expected identifier, '...' or ')'");
-					break;
 				else
-					syntax_error(ctx, j, "expected identifier or '...'");
-					break;
+					j, ok = parse_op(ctx, j, "...");
+					if ok then
+						var = true;
+						first = true;
+
+						j, ok = parse_op_map(ctx, j, { [")"] = ")", [","] = "," });
+
+						if ok == ")" then
+							break;
+						elseif ok == "," then
+							syntax_error(ctx, j, "no arguments allowed after '...'");
+						else
+							syntax_error(ctx, j, "expected ')'");
+						end
+					elseif first then
+						syntax_error(ctx, j, "expected identifier, '...' or ')'");
+						break;
+					else
+						syntax_error(ctx, j, "expected identifier or '...'");
+						break;
+					end
 				end
 			end
 		end
@@ -292,7 +288,7 @@ local function parse_func_body(ctx, i, def_start, init_args, no_args)
 		var = true;
 	end
 
-	j, body = parse_stm_list(ctx, j, "'end'", { OP_END });
+	j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = true });
 
 	finish_labels(ctx);
 	scope_end(ctx);
@@ -304,23 +300,44 @@ end
 
 local function parse_exp_func(ctx, i)
 	local j = i;
-	local res;
+	local ok, res;
 
-	if ctx.toks[j] and ctx.toks[j]:is_op(OP_FUNCTION) then
-		j = j + 1;
+	j, ok = parse_op_map(ctx, j, { ["function"] = "function", ["begin"] = "begin" })
+
+	if ok == "function" then
 		j, res = parse_func_body(ctx, j, syntax_loc(ctx, j));
 		if not res then syntax_error(ctx, j, "expected function body") end
 		return j, res;
 	end
 
-	if ctx.toks[j] and ctx.toks[j]:is_op(OP_BEGIN) then
-		j = j + 1;
+	if ok == "begin" then
 		j, res = parse_func_body(ctx, j, syntax_loc(ctx, j), nil, true);
 		if not res then syntax_error(ctx, j, "expected statement list") end
 		return j, res;
 	end
 
 	return i;
+end
+local function parse_exp_table_simple_key(ctx, i, keys, values)
+	local j = i;
+	local id, val, ok;
+
+	j, id = parse_id(ctx, j);
+	if not id then return i end
+
+	j, ok = parse_op(ctx, j, "=");
+	if not ok then return i end
+
+	j, val = parse_exp(ctx, j);
+	if not val then
+		syntax_error(ctx, j, "expected expression");
+		val = node.error(syntax_loc(ctx, j));
+	end
+
+	table.insert(keys, node.str(syntax_loc(ctx, i), id));
+	table.insert(values, val);
+
+	return j, true;
 end
 local function parse_exp_table(ctx, i)
 	local j = i;
@@ -329,66 +346,47 @@ local function parse_exp_table(ctx, i)
 	local values = {};
 	local array = {};
 
-	local key, val;
+	local key, val, ok;
 
-	if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_BRACE_OPEN) then return i end
-	j = j + 1;
+	j, ok = parse_op(ctx, j, "{");
+	if not ok then return i end
 
 	while true do
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_BRACE_CLOSE) then
-			j = j + 1;
-			break;
-		end
+		j, ok = parse_op(ctx, j, "}");
+		if ok then break end
 
-		if
-			ctx.toks[j] and ctx.toks[j]:is_id() and
-			ctx.toks[j + 1] and ctx.toks[j + 1]:is_op(OP_ASSIGN)
-		then
-			table.insert(keys, node.str(syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]));
-			j = j + 2;
+		j, ok = parse_exp_table_simple_key(ctx, j, keys, values);
+		if not ok then
+			j, ok = parse_op(ctx, j, "[");
+			if ok then
+				j, key = parse_exp(ctx, j);
+				if not key then
+					syntax_error(ctx, j, "expected expression");
+					key = node.error(syntax_loc(ctx, j));
+				end
 
-			j, val = parse_exp(ctx, j);
-			if not val then
-				syntax_error(ctx, j, "expected expression");
-				val = node.error(syntax_loc(ctx, j));
-			end
-			table.insert(values, val);
-		elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_BRACKET_OPEN) then
-			j = j + 1;
+				j, ok = parse_op(ctx, j, "]");
+				if not ok then syntax_error(ctx, j, "expected ']'") end
 
-			j, key = parse_exp(ctx, j);
-			if not key then
-				syntax_error(ctx, j, "expected expression");
-				key = node.error(syntax_loc(ctx, j));
-			end
+				j, ok = parse_op(ctx, j, "=");
+				if not ok then syntax_error(ctx, j, "expected '='") end
 
-			if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_BRACKET_CLOSE) then
-				syntax_error(ctx, j, "expected ']'");
+				j, val = parse_exp(ctx, j);
+				if not val then
+					syntax_error(ctx, j, "expected expression");
+					val = node.error(syntax_loc(ctx, j));
+				end
+
+				table.insert(keys, key);
+				table.insert(values, val);
 			else
-				j = j + 1;
-			end
-
-			if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_ASSIGN) then
-				syntax_error(ctx, j, "expected '='");
-			else
-				j = j + 1;
-			end
-
-			j, val = parse_exp(ctx, j);
-			if not val then
-				syntax_error(ctx, j, "expected expression");
-				val = node.error(syntax_loc(ctx, j));
-			end
-
-			table.insert(keys, key);
-			table.insert(values, val);
-		else
-			j, val = parse_exp(ctx, j);
-			if not val then
-				syntax_error(ctx, j, "expected expression or '}'");
-				break;
-			else
-				table.insert(array, val);
+				j, val = parse_exp(ctx, j);
+				if val then
+					table.insert(array, val);
+				else
+					syntax_error(ctx, j, "expected expression, identifier or '[''");
+					break;
+				end
 			end
 		end
 
@@ -396,12 +394,11 @@ local function parse_exp_table(ctx, i)
 		local eof = false;
 
 		while true do
-			if ctx.toks[j] and ctx.toks[j]:is_op(OP_BRACE_CLOSE) then
-				j = j + 1;
+			j, ok = parse_op_map(ctx, j, { [","] = ",", [";"] = ";", ["}"] = "}" });
+			if ok == "}" then
 				eof = true;
 				break;
-			elseif ctx.toks[j] and (ctx.toks[j]:is_op(OP_COMMA) or ctx.toks[j]:is_op(OP_SEMICOLON)) then
-				j = j + 1;
+			elseif ok == "," or ok == ";" then
 				any = true;
 			else
 				break;
@@ -421,107 +418,94 @@ end
 --- @param i integer
 local function parse_exp_call_suffix(ctx, i, prev)
 	local j = i;
-	local name;
-	local has_method = false;
+	local name, ok;
+	local method = false;
 
-	if ctx.toks[j] and ctx.toks[j]:is_op(OP_COLON) then
-		j = j + 1;
-		has_method = true;
-		if not ctx.toks[j] or not ctx.toks[j]:is_id() then
+	j, ok = parse_op(ctx, j, ":");
+	if ok then
+		method = true;
+
+		j, name = parse_id(ctx, j);
+		if not name then
 			syntax_error(ctx, j, "expected method name");
 			name = "<error>";
-		else
-			name = ctx.toks[j].val --[[@as string]];
-			j = j + 1;
 		end
 	end
 
 	local args = {};
 
-	if ctx.toks[j] and ctx.toks[j]:is_str() then
-		table.insert(args, node.str(syntax_loc(ctx, i), ctx.toks[j].val --[[@as string]]));
+	if ctx.toks[j].type == "str" then
+		table.insert(args, node.str(syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]));
 		j = j + 1;
-	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_BRACE_OPEN) then
-		local arg;
-		j, arg = parse_exp_table(ctx, j);
-		table.insert(args, arg);
-	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_BEGIN) then
-		local arg;
-		j, arg = parse_exp_func(ctx, j);
-		table.insert(args, arg);
-	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_OPEN) then
-		j = j + 1;
+	else
+		j, ok = parse_op_map(ctx, j, { ["("] = "(", ["{"] = "{", ["begin"] = "begin" });
+		if ok == "{" then
+			local arg;
+			j, arg = parse_exp_table(ctx, j - 1);
+			table.insert(args, arg);
+		elseif ok == "begin" then
+			local arg;
+			j, arg = parse_exp_func(ctx, j);
+			table.insert(args, arg);
+		elseif ok == "(" then
+			j, ok = parse_op(ctx, j, ")");
+			if not ok then
+				while true do
+					local exp;
+					j, exp = parse_exp(ctx, j);
+					if not exp then
+						syntax_error(ctx, j, "expected expression or ')'");
+						break;
+					else
+						table.insert(args, exp);
+					end
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-			j = j + 1;
-		else
-			while true do
-				local exp;
-				j, exp = parse_exp(ctx, j);
-				if not exp then
-					syntax_error(ctx, j, "expected expression or ')'");
-					break;
-				else
-					table.insert(args, exp);
-				end
-
-				if ctx.toks[j] and ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-					j = j + 1;
-					break;
-				elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-					j = j + 1;
-				else
-					syntax_error(ctx, j, "expected paren or comma");
+					j, ok = parse_op_map(ctx, j, { [")"] = ")", [","] = "," });
+					if ok == ")" then
+						break;
+					elseif ok ~= "," then
+						syntax_error(ctx, j, "expected paren or comma");
+					end
 				end
 			end
+		elseif method then
+			syntax_error(ctx, j, "expected '(', '{' or string literal");
+		else
+			return i;
 		end
-	elseif has_method then
-		syntax_error(ctx, j, "expected '(', '{' or string literal");
-	else
-		return i;
 	end
 
-	if has_method then
+	if method then
 		return j, node.method(syntax_loc(ctx, i), prev, name, args);
 	else
 		return j, node.call(syntax_loc(ctx, i), prev, args);
 	end
 end
+--- @param i integer
 local function parse_exp_index_suffix(ctx, i, prev)
 	local j = i;
 
-	local key;
+	local key, ok;
 
- 	if ctx.toks[j] and ctx.toks[j]:is_op(OP_DOT) then
-		j = j + 1;
-
-		if not ctx.toks[j] or not ctx.toks[j]:is_id() then
-			if ctx.toks[j] and ctx.toks[j]:is_str() then
-				syntax_error(ctx, j, "indexing with a string literal requires the bracket indexing syntax (obj['myprop'])");
-				key = node.str(syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]);
-				j = j + 1;
-			else
-				syntax_error(ctx, j, "expected identifier");
-				key = node.error(syntax_loc(ctx, j));
-			end
+	j, ok = parse_op_map(ctx, j, { ["."] = ".", [".."] = "..", ["["] = "[" });
+ 	if ok == "." then
+		local id;
+		j, id = parse_id(ctx, j);
+		if id then
+			key = node.str(syntax_loc(ctx, j), id);
 		else
-			key = node.str(syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]);
-			j = j + 1;
+			syntax_error(ctx, j, "expected identifier b");
+			key = node.error(syntax_loc(ctx, j));
 		end
-	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_BRACKET_OPEN) then
-		j = j + 1;
-
+	elseif ok == "[" then
 		j, key = parse_exp(ctx, j);
 		if not key then
 			syntax_error(ctx, j, "expected expression");
 			key = node.error(syntax_loc(ctx, j));
 		end
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_BRACKET_CLOSE) then
-			syntax_error(ctx, j, "expected ']'");
-		else
-			j = j + 1;
-		end
+		j, ok = parse_op(ctx, j, "]");
+		if not ok then syntax_error(ctx, j, "expected ']'") end
 	else
 		return i;
 	end
@@ -532,31 +516,32 @@ local function parse_exp_index_suffix(ctx, i, prev)
 		return j, prev;
 	end
 end
+--- @param i integer
 local function parse_exp_prefix(ctx, i, no_call)
 	local j = i;
-	local res;
+	local res, ok, id;
 
-	if ctx.toks[j] and ctx.toks[j]:is_id() then
-		j = j + 1;
-		res = node.var(syntax_loc(ctx, i), scope_lookup(ctx, ctx.toks[i].val --[[@as string]]));
-	elseif ctx.toks[j] and ctx.toks[i]:is_op(OP_PAREN_OPEN) then
-		j, res = parse_exp(ctx, j + 1);
-		if not res then
-			syntax_error(ctx, j, "expected expression");
-			res = node.error(syntax_loc(ctx, j));
-		end
-
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_PAREN_CLOSE) then
-			syntax_error(ctx, j, "expected ')'");
-		end
-
-		j = j + 1;
-
-		if res.type ~= "paren" then
-			res = node.paren(syntax_loc(ctx, i), res);
-		end
+	j, id = parse_id(ctx, j);
+	if id then
+		res = node.var(syntax_loc(ctx, i), scope_lookup(ctx, id));
 	else
-		return i;
+		j, ok = parse_op(ctx, j, "(");
+		if ok then
+			j, res = parse_exp(ctx, j);
+			if not res then
+				syntax_error(ctx, j, "expected expression");
+				res = node.error(syntax_loc(ctx, j));
+			end
+
+			j, ok = parse_op(ctx, j, ")");
+			if not ok then syntax_error(ctx, j, "expected ')'") end
+
+			if res.type ~= "paren" then
+				res = node.paren(syntax_loc(ctx, i), res);
+			end
+		else
+			return i;
+		end
 	end
 
 	while true do
@@ -575,48 +560,59 @@ local function parse_exp_prefix(ctx, i, no_call)
 
 	return j, res;
 end
-
+--- @param i integer
 local function parse_exp_single(ctx, i)
 	local j = i;
+	local res, ok;
 
-	if ctx.toks[j] then
-		if ctx.toks[j]:is_op(OP_TRUE) then
-			return j + 1, node.bool(syntax_loc(ctx, i), true);
-		elseif ctx.toks[j]:is_op(OP_FALSE) then
-			return j + 1, node.bool(syntax_loc(ctx, i), false);
-		elseif ctx.toks[j]:is_op(OP_NIL) then
-			return j + 1, node._nil(syntax_loc(ctx, i));
-		elseif ctx.toks[j].type == "int" then
-			return j + 1, node.int(syntax_loc(ctx, i), ctx.toks[j].val --[[@as integer]]);
-		elseif ctx.toks[j].type == "fl" then
-			return j + 1, node.fl(syntax_loc(ctx, i), ctx.toks[j].val --[[@as number]]);
-		elseif ctx.toks[j].type == "str" then
-			return j + 1, node.str(syntax_loc(ctx, i), ctx.toks[j].val --[[@as string]]);
-		elseif ctx.toks[j]:is_op(OP_SPREAD) then
-			return j + 1, node.args(syntax_loc(ctx, i));
-		elseif ctx.toks[j]:is_op(OP_FUNCTION) then
-			return parse_exp_func(ctx, j);
-		elseif ctx.toks[j]:is_op(OP_BEGIN) then
-			return parse_exp_func(ctx, j);
-		elseif ctx.toks[j]:is_op(OP_BRACE_OPEN) then
-			return parse_exp_table(ctx, j);
-		else
-			return parse_exp_prefix(ctx, j);
-		end
+	j, ok = parse_op_map(ctx, j, {
+		["..."] = "...",
+		["true"] = "true",
+		["false"] = "false",
+		["nil"] = "nil",
+		["function"] = "function",
+		["begin"] = "begin",
+		["{"] = "{",
+	});
+	if ok == "..." then
+		return j, node.args(syntax_loc(ctx, i));
+	elseif ok == "true" then
+		return j, node.bool(syntax_loc(ctx, i), true);
+	elseif ok == "false" then
+		return j, node.bool(syntax_loc(ctx, i), false);
+	elseif ok == "nil" then
+		return j, node._nil(syntax_loc(ctx, i));
+	elseif ok == "function" or ok == "begin" then
+		j, res = parse_func_body(ctx, j, syntax_loc(ctx, i), nil, ok == "begin");
+		if not res then syntax_error(ctx, j, "expected function body") end
+		return j, res;
+	elseif ok == "{" then
+		j, res = parse_exp_table(ctx, j - 1);
+		if not res then syntax_error(ctx, j, "expected table constructor") end
+		return j, res;
 	end
+
+	if ctx.toks[j].type == "int" then
+		return j + 1, node.int(syntax_loc(ctx, i), ctx.toks[j].val --[[@as integer]]);
+	elseif ctx.toks[j].type == "fl" then
+		return j + 1, node.fl(syntax_loc(ctx, i), ctx.toks[j].val --[[@as number]]);
+	elseif ctx.toks[j].type == "str" then
+		return j + 1, node.str(syntax_loc(ctx, i), ctx.toks[j].val --[[@as string]]);
+	end
+
+	return parse_exp_prefix(ctx, j);
 end
+
 --- @return integer, node.exp?
 local function parse_exp_part(ctx, i)
 	local j = i;
 	local prefix_ops = {};
-	local res;
+	local res, ok;
 
-	while ctx.toks[j] and ctx.toks[j]:is_op() do
-		local op = un_op_map[ctx.toks[j].val];
-		if not op then break end
-
-		table.insert(prefix_ops, op);
-		j = j + 1;
+	while true do
+		j, ok = parse_op_map(ctx, j, un_op_map);
+		if not ok then break end
+		table.insert(prefix_ops, ok);
 	end
 
 	if #prefix_ops == 0 then
@@ -643,12 +639,9 @@ end
 local function parse_exp_op(ctx, i, a, max_op)
 	local j = i;
 
-	if not ctx.toks[j] or not ctx.toks[j]:is_op() then return i end
-
-	local op = bin_op_map[ctx.toks[j].val];
+	local op;
+	j, op = parse_op_map(ctx, j, bin_op_map);
 	if not op then return i end
-
-	j = j + 1;
 
 	if max_op and op > max_op then return i end
 	if op == node.ops.POW or op == node.ops.CAT then
@@ -696,6 +689,7 @@ function parse_exp_list(ctx, i)
 	local j = i;
 	--- @type node.exp[]
 	local res = {};
+	local ok;
 
 	while true do
 		local exp;
@@ -707,8 +701,8 @@ function parse_exp_list(ctx, i)
 		end
 		table.insert(res, exp);
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_COMMA) then break end
-		j = j + 1;
+		j, ok = parse_op(ctx, j, ",");
+		if not ok then break end
 	end
 
 	return j, res;
@@ -716,18 +710,19 @@ end
 
 ------------ STATEMENTS ------------
 
---- @type table<integer, fun(ctx: syntax.ctx, i: integer): integer, node.stm>
+--- @type table<string, fun(ctx: syntax.ctx, i: integer): integer, node.stm>
 local map_stm_parsers = {
-	[OP_IF] = function (ctx, i)
+	["if"] = function (ctx, i)
 		local j = i;
 
 		local conds = {};
 		local bodies = {};
 		local default;
-		local start_op = OP_IF;
+		local start_op = "if";
+		local ok;
 
-		while start_op ~= OP_END do
-			if start_op == OP_IF or start_op == OP_ELSEIF then
+		while start_op ~= "end" do
+			if start_op == "if" or start_op == "elseif" then
 				local cond, body;
 
 				j, cond = parse_exp(ctx, j);
@@ -736,21 +731,18 @@ local map_stm_parsers = {
 					cond = node.error(syntax_loc(ctx, j));
 				end
 
-				if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_THEN) then
-					syntax_error(ctx, j, "expected 'then'");
-				else
-					j = j + 1;
-				end
+				j, ok = parse_op(ctx, j, "then");
+				if not ok then syntax_error(ctx, j, "expected 'then'") end
 
 				scope_begin(ctx);
-				j, body, start_op = parse_stm_list(ctx, j, "'elseif', 'else' or 'end'", { OP_ELSEIF, OP_ELSE, OP_END });
+				j, body, start_op = parse_stm_list(ctx, j, "'elseif', 'else' or 'end'", { ["elseif"] = "elseif", ["else"] = "else", ["end"] = "end" });
 				scope_end(ctx);
 
 				table.insert(conds, cond);
 				table.insert(bodies, body);
-			elseif start_op == OP_ELSE then
+			elseif start_op == "else" then
 				scope_begin(ctx);
-				j, default, start_op = parse_stm_list(ctx, j, "'end'", { OP_END });
+				j, default, start_op = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 				scope_end(ctx);
 				if not default then syntax_error(ctx, j, "expected else body") end
 				break;
@@ -759,10 +751,10 @@ local map_stm_parsers = {
 
 		return j, node._if(syntax_loc(ctx, i - 1), conds, bodies, default);
 	end,
-	[OP_WHILE] = function (ctx, i)
+	["while"] = function (ctx, i)
 		local j = i;
 
-		local cond, body;
+		local cond, body, ok;
 
 		j, cond = parse_exp(ctx, j);
 		if not cond then
@@ -770,24 +762,22 @@ local map_stm_parsers = {
 			cond = node.error(syntax_loc(ctx, j));
 		end
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_DO) then
-			syntax_error(ctx, j, "expected 'do'");
-		end
-		j = j + 1;
+		j, ok = parse_op(ctx, j, "do");
+		if not ok then syntax_error(ctx, j, "expected 'do'") end
 
 		scope_begin(ctx);
-		j, body = parse_stm_list(ctx, j, "'end'", { OP_END });
+		j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 		scope_end(ctx);
 
 		return j, node._while(syntax_loc(ctx, i - 1), cond, body);
 	end,
-	[OP_REPEAT] = function (ctx, i)
+	["repeat"] = function (ctx, i)
 		local j = i;
 
 		local cond, body;
 
 		scope_begin(ctx);
-		j, body = parse_stm_list(ctx, j, "'until'", { OP_UNTIL });
+		j, body = parse_stm_list(ctx, j, "'until'", { ["until"] = "until" });
 
 		j, cond = parse_exp(ctx, j);
 		if not cond then
@@ -798,10 +788,10 @@ local map_stm_parsers = {
 
 		return j, node._repeat(syntax_loc(ctx, i - 1), cond, body);
 	end,
-	[OP_FOR] = function (ctx, i)
+	["for"] = function (ctx, i)
 		local j = i;
 
-		local names, values, init, last, step, body;
+		local names, values, init, last, step, body, ok, kind;
 
 		scope_begin(ctx);
 		j, names = parse_name_list(ctx, j);
@@ -810,80 +800,52 @@ local map_stm_parsers = {
 			names = { node.error(syntax_loc(ctx, j)) };
 		end
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_ASSIGN) then
-			j = j + 1;
+		j, kind = parse_op_map(ctx, j, { ["in"] = "for-in", ["="] = "for" });
 
+		j, values = parse_exp_list(ctx, j);
+		if not values then
+			syntax_error(ctx, j, "expected value list");
+			values = {};
+		end
+
+		if kind == "for" then
 			if #names ~= 1 then
 				syntax_error(ctx, j, "exactly one variable name must be specified before '='");
 			end
 
-			j, init = parse_exp(ctx, j);
-			if not init then
-				syntax_error(ctx, j, "expected init expression");
-				init = node.error(syntax_loc(ctx, j));
+			if #values < 2 then
+				syntax_error(ctx, j, "too few values specified after '='");
 			end
-
-			if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_COMMA) then
-				syntax_error(ctx, j, "expected ','");
-			else
-				j = j + 1;
+			if #values > 3 then
+				syntax_error(ctx, j, "too many values specified after '='");
 			end
-
-			j, last = parse_exp(ctx, j);
-			if not last then
-				syntax_error(ctx, j, "expected last expression");
-				last = node.error(syntax_loc(ctx, j));
-			end
-
-			if ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-				j = j + 1;
-
-				j, step = parse_exp(ctx, j);
-				if not step then
-					syntax_error(ctx, j, "expected step expression");
-					step = node.error(syntax_loc(ctx, j));
-				end
-			end
-		else
-			if not ctx.toks[j] and not ctx.toks[j]:is_op(OP_IN) then
-				syntax_error(ctx, j, "expected '=' or 'in'");
-			else
-				j = j + 1;
-			end
-
-			j, values = parse_exp_list(ctx, j);
-			if not values then
-				syntax_error(ctx, j, "expected value list");
-				values = {};
-			end
+		elseif kind ~= "for-in" then
+			syntax_error(ctx, j, "expected '=' or 'in'");
 		end
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_DO) then
-			syntax_error(ctx, j, step and "expected 'do'" or "expected ',' or 'do'");
-		else
-			j = j + 1;
-		end
+		j, ok = parse_op(ctx, j, "do");
+		if not ok then syntax_error(ctx, j, "expected ',' or 'do'") end
 
-		j, body = parse_stm_list(ctx, j, "'end'", { OP_END });
+		j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 		scope_end(ctx);
 
-		if values then
+		if kind == "for-in" then
 			return j, node.for_in(syntax_loc(ctx, i - 1), names, values, body);
 		else
-			return j, node._for(syntax_loc(ctx, i - 1), names[1], init, last, step, body);
+			return j, node._for(syntax_loc(ctx, i - 1), names[1], values[1], values[2], values[3], body);
 		end
 	end,
-	[OP_DO] = function (ctx, i)
+	["do"] = function (ctx, i)
 		local j = i;
 		local body;
 
 		scope_begin(ctx);
-		j, body = parse_stm_list(ctx, j, "'end'", { OP_END });
+		j, body = parse_stm_list(ctx, j, "'end'", { ["end"] = "end" });
 		scope_end(ctx);
 
 		return j, node.scope(syntax_loc(ctx, i - 1), body);
 	end,
-	[OP_RETURN] = function (ctx, i)
+	["return"] = function (ctx, i)
 		local j = i;
 
 		local vals;
@@ -892,31 +854,30 @@ local map_stm_parsers = {
 
 		return j, node._return(syntax_loc(ctx, i - 1), vals);
 	end,
-	[OP_BREAK] = function (ctx, i)
+	["break"] = function (ctx, i)
 		return i, node._break(syntax_loc(ctx, i - 1));
 	end,
-	[OP_CONTINUE] = function (ctx, i)
+	["continue"] = function (ctx, i)
 		return i, node._continue(syntax_loc(ctx, i - 1));
 	end,
-	[OP_LOCAL] = function (ctx, i)
+	["local"] = function (ctx, i)
 		local j = i;
+		local ok;
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_FUNCTION) then
-			local name, func;
-
+		j, ok = parse_op(ctx, j, "function");
+		if ok then
+			local id, name, func;
 			local def_start = syntax_loc(ctx, i);
-			j = j + 1;
 
-			if not ctx.toks[j] or not ctx.toks[j]:is_id() then
-				name = node.error(syntax_loc(ctx, j));
+			j, id = parse_id(ctx, j);
+			if id then
+				name = scope_declare(ctx, syntax_loc(ctx, j), id);
+			else
 				syntax_error(ctx, j, "expected function name after 'local function'");
+				name = node.error(syntax_loc(ctx, j));
 			end
 
-			name = scope_declare(ctx, syntax_loc(ctx, j), ctx.toks[j].val --[[@as string]]);
-			j = j + 1;
-
 			j, func = parse_func_body(ctx, j, def_start);
-
 			return j, node.decl(syntax_loc(ctx, i - 1), true, { name }, { func });
 		end
 
@@ -928,9 +889,8 @@ local map_stm_parsers = {
 			names = {};
 		end
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_ASSIGN) then
-			j = j + 1;
-
+		j, ok = parse_op(ctx, j, "=");
+		if ok then
 			j, values = parse_exp_list(ctx, j);
 			if not values then
 				syntax_error(ctx, j, "expected value list");
@@ -938,11 +898,12 @@ local map_stm_parsers = {
 			end
 		end
 
+
 		return j, node.decl(syntax_loc(ctx, i - 1), false, names, values);
 	end,
-	[OP_FUNCTION] = function (ctx, i)
+	["function"] = function (ctx, i)
 		local j = i;
-		local target, func;
+		local target, func, ok;
 
 		j, target = parse_exp_prefix(ctx, j, true);
 		if not target then
@@ -951,22 +912,20 @@ local map_stm_parsers = {
 		end
 
 		local args;
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_COLON) then
+		j, ok = parse_op(ctx, j, ":");
+		if ok then
 			local index_loc = ctx.toks[j].loc;
-			args = { "self" };
-			j = j + 1;
+			args = "self";
 
 			local name_loc = ctx.toks[j].loc;
 			local name;
-			if not ctx.toks[j] or not ctx.toks[j]:is_id() then
-				syntax_error(ctx, j, "expected identifier");
-			else
-				name = ctx.toks[j].val --[[@as string]];
-				j = j + 1;
+			j, name = parse_id(ctx, j);
+			if not name then
+				syntax_error(ctx, j, "expected identifier c");
+				name = "<error>";
 			end
-			if name then
-				target = node.index(index_loc, target, node.str(name_loc, name));
-			end
+
+			target = node.index(index_loc, target, node.str(name_loc, name));
 		end
 
 		--- @cast target node.assign_target
@@ -975,22 +934,16 @@ local map_stm_parsers = {
 		return j, node.assign(syntax_loc(ctx, i - 1), { target }, { func });
 	end,
 
-	[OP_LABEL] = function (ctx, i)
+	["::"] = function (ctx, i)
 		local j = i;
 
-		local name;
-		if not ctx.toks[j] or not ctx.toks[j]:is_id() then
-			syntax_error(ctx, j, "expected label name");
-		else
-			name = ctx.toks[j].val --[[@as string]];
-			j = j + 1;
-		end
+		local name, ok;
 
-		if not ctx.toks[j] or not ctx.toks[j]:is_op(OP_LABEL) then
-			syntax_error(ctx, j, "expected closing '::'");
-		else
-			j = j + 1;
-		end
+		j, name = parse_id(ctx, j);
+		if not name then syntax_error(ctx, j, "expected label name") end
+
+		j, ok = parse_op(ctx, j, "::");
+		if not ok then syntax_error(ctx, j, "expected closing '::'") end
 
 		if not name then return j, node.error(syntax_loc(ctx, i)) --[[@as node.stm]] end
 
@@ -1004,18 +957,15 @@ local map_stm_parsers = {
 
 		return j, lbl;
 	end,
-	[OP_GOTO] = function (ctx, i)
+	["goto"] = function (ctx, i)
 		local j = i;
 
 		local name;
-		if not ctx.toks[j] or not ctx.toks[j]:is_id() then
+		j, name = parse_id(ctx, j);
+		if not name then
 			syntax_error(ctx, j, "expected goto target label name");
-		else
-			name = ctx.toks[j].val --[[@as string]];
-			j = j + 1;
+			return j, node.error(syntax_loc(ctx, i)) --[[@as node.stm]];
 		end
-
-		if not name then return j, node.error(syntax_loc(ctx, i)) --[[@as node.stm]] end
 
 		if ctx.scope.labels[name] then
 			return j, node._goto(syntax_loc(ctx, i), ctx.scope.labels[name]);
@@ -1027,19 +977,19 @@ local map_stm_parsers = {
 	end
 };
 
---- @type table<integer, integer>
+--- @type table<string, integer>
 local map_assign_ops = {
-	[OP_ASSIGN_ADD] = node.ops.ADD,
-	[OP_ASSIGN_SUB] = node.ops.SUB,
-	[OP_ASSIGN_MUL] = node.ops.MUL,
-	[OP_ASSIGN_DIV] = node.ops.DIV,
-	[OP_ASSIGN_IDIV] = node.ops.IDIV,
-	[OP_ASSIGN_MOD] = node.ops.MOD,
-	[OP_ASSIGN_BAND] = node.ops.B_AND,
-	[OP_ASSIGN_BOR] = node.ops.B_OR,
-	[OP_ASSIGN_BXOR] = node.ops.B_XOR,
-	[OP_ASSIGN_SHL] = node.ops.B_SHL,
-	[OP_ASSIGN_SHR] = node.ops.B_SHR,
+	["+="] = node.ops.ADD,
+	["-="] = node.ops.SUB,
+	["*="] = node.ops.MUL,
+	["/="] = node.ops.DIV,
+	["//="] = node.ops.IDIV,
+	["%="] = node.ops.MOD,
+	["&="] = node.ops.B_AND,
+	["|="] = node.ops.B_OR,
+	["^="] = node.ops.B_XOR,
+	["<<="] = node.ops.B_SHL,
+	[">>="] = node.ops.B_SHR,
 };
 
 local function finish_assign_values(ctx, i, targets)
@@ -1059,6 +1009,7 @@ local function finish_assign_targets(ctx, i, target)
 
 	--- @type node.assign_target[]
 	local targets = { target };
+	local ok;
 
 	while true do
 		j, target = parse_exp_prefix(ctx, j);
@@ -1072,12 +1023,10 @@ local function finish_assign_targets(ctx, i, target)
 
 		table.insert(targets, target);
 
-		if ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-			j = j + 1;
-		elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_ASSIGN) then
-			j = j + 1;
+		j, ok = parse_op_map(ctx, j, { [","] = ",", ["="] = "=" });
+		if ok == "=" then
 			return finish_assign_values(ctx, j, targets);
-		else
+		elseif ok ~= "," then
 			syntax_error(ctx, j, "expected ',' or '='");
 			return i;
 		end
@@ -1091,30 +1040,31 @@ function parse_stm(ctx, i)
 
 	if not ctx.toks[i] then return i end
 
-	if ctx.toks[j]:is_op() then
-		local cb = map_stm_parsers[ctx.toks[j].val];
-		if cb then return cb(ctx, j + 1) end
-	end
-
-	local target;
+	local target, ok;
 	local exp_i = j;
+
+	j, ok = parse_op_map(ctx, j, map_stm_parsers);
+	if ok then return ok(ctx, j) end
 
 	j, target = parse_exp_prefix(ctx, j);
 	if not target then return i end
 
-	if ctx.toks[j] and ctx.toks[j]:is_op(OP_ASSIGN) then
-		j = j + 1;
-
+	j, ok = parse_op_map(ctx, j, { ["="] = "=", [","] = "," });
+	if ok then
 		if target.type ~= "var" and target.type ~= "index" then
 			syntax_error(ctx, exp_i, "expected assign target");
 		end
 
-		return finish_assign_values(ctx, j, { target --[[@as node.assign_target]] });
-	elseif ctx.toks[j] and ctx.toks[j]:is_op() and map_assign_ops[ctx.toks[j].val] then
-		local assign_op = map_assign_ops[ctx.toks[j].val];
-		local val;
+		if ok == "=" then
+			return finish_assign_values(ctx, j, { target --[[@as node.assign_target]] });
+		else
+			return finish_assign_targets(ctx, j, target --[[@as node.assign_target]]);
+		end
+	end
 
-		j = j + 1;
+	j, ok = parse_op_map(ctx, j, map_assign_ops);
+	if ok then
+		local val;
 
 		if target.type ~= "var" and target.type ~= "index" then
 			syntax_error(ctx, exp_i, "expected assign target");
@@ -1128,55 +1078,45 @@ function parse_stm(ctx, i)
 
 		return j, node.assign(syntax_loc(ctx, i),
 			{ target --[[@as node.assign_target]] },
-			{ node.op(syntax_loc(ctx, i), assign_op, target, node.paren(syntax_loc(ctx, i), val)) }
+			{ node.op(syntax_loc(ctx, i), ok, target, node.paren(syntax_loc(ctx, i), val)) }
 		);
-	elseif ctx.toks[j] and ctx.toks[j]:is_op(OP_COMMA) then
-		j = j + 1;
-
-		if target.type ~= "var" and target.type ~= "index" then
-			syntax_error(ctx, i, "expected assign target");
-		end
-
-		return finish_assign_targets(ctx, j, target --[[@as node.assign_target]]);
-	else
-		if target.type ~= "call" and target.type ~= "method" then
-			syntax_error(ctx, exp_i, "unexpected standalone non-call expression");
-		end
-		return j, target;
 	end
+
+	if target.type ~= "call" and target.type ~= "method" then
+		syntax_error(ctx, exp_i, "unexpected standalone non-call expression");
+	end
+
+	return j, target;
 end
 
+--- @generic T
 --- @param ctx syntax.ctx
 --- @param i integer
 --- @param eof_name string
---- @param eof? integer[]
+--- @param eof_map? table<string, T>
 --- @return integer
 --- @return node.stm[]
---- @return integer
-function parse_stm_list(ctx, i, eof_name, eof)
+--- @return T
+function parse_stm_list(ctx, i, eof_name, eof_map)
 	local j = i;
 	local res = {};
+	local ok;
 
 	local last_bad = false;
 
 	while true do
-		while ctx.toks[j] and ctx.toks[j]:is_op(OP_SEMICOLON) do
-			j = j + 1;
+		repeat
+			j, ok = parse_op(ctx, j, ";");
+		until not ok;
+
+		if ctx.toks[j].type == "eof" then
+			if eof_map then syntax_error(ctx, j, "expected statement or " .. eof_name) end
+			return j, res, nil;
 		end
 
-		if j > #ctx.toks then
-			if eof then
-				syntax_error(ctx, j, "expected statement or " .. eof_name)
-			end
-			return j, res, OP_END;
-		end
-
-		if eof then
-			for k = 1, #eof do
-				if ctx.toks[j]:is_op(eof[k]) then
-					return j + 1, res, ctx.toks[j].val --[[@as integer]];
-				end
-			end
+		if eof_map then
+			j, ok = parse_op_map(ctx, j, eof_map);
+			if ok then return j, res, ok end
 		end
 
 		if #res > 0 and res[#res].type == "return" then

@@ -45,8 +45,7 @@ return function (chunk, name, mode, env, no_map, force_no_raw)
 		ast = downgrade.walk_body(ast);
 		local str, map = stringify.all(ast);
 
-		local func, e = load_raw(str, name, "t", env);
-		if not func then errors.throw(mapping.err_map(e --[[@as string]], map)) end
+		local func = errors.assert(load_raw(str, name, "t", env));
 
 		if not no_map then
 			mapping.emit_map(name, map);
