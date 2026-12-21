@@ -36,9 +36,9 @@ local function fetch_fin(arg, res_hdr, conn)
 	end
 end
 
---- @param arg tal.proto.http.fetch_opts | string
+--- @param arg tal.proto.http.fetch_opts | string | tal.path.url
 local function fetch(arg)
-	if type(arg) == "string" then
+	if type(arg) == "string" or is(arg, "tal.path.url") then
 		arg = { url = arg };
 	end
 
