@@ -6,7 +6,7 @@ local pkgpath = require "tal.package.path";
 local path_err = require "tal.package.path_err";
 local errors = require "tal.errors";
 local jit = require "jit";
-local objects = require "nat.utils.objects"
+local objects = require "nat.utils.objects";
 
 local ffi_load = ffi.load;
 
