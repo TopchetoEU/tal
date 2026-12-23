@@ -86,6 +86,15 @@ end
 function cli.print_version()
 	print(("TAL v%s Copyright (C) 2025-2026, and LGPL'd, by TopchetoEU"):format(_TAL));
 	print "This program comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it under certain conditions";
+
+	local date = os.date "*t";
+	if date.month == 12 and date.day == 25 then
+		io.stderr:write "Merry Christmas!\n";
+	elseif date.month == 12 and date.day == 22 then
+		io.stderr:write "Happy birthday!\n";
+	elseif date.month == 12 and date.day >= 20 and date.day <= 31 then
+		io.stderr:write "Happy holidays!\n";
+	end
 end
 function cli.print_help()
 	print [[
