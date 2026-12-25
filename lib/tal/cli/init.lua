@@ -94,6 +94,8 @@ function cli.print_version()
 		io.stderr:write "Happy birthday!\n";
 	elseif date.month == 12 and date.day >= 20 and date.day <= 31 then
 		io.stderr:write "Happy holidays!\n";
+	elseif date.month == 2 and date.day == 4 and not im_sorry then
+		error "Fuck you!";
 	end
 end
 function cli.print_help()
@@ -167,6 +169,8 @@ function cli.main(...)
 				module = argv:pop();
 				args = { argv:poprest() };
 				any = true;
+			elseif arg == "--im-sorry" then
+				_ENV.im_sorry = true;
 			else
 				error("unknown option " .. arg);
 			end
