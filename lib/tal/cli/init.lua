@@ -95,7 +95,13 @@ function cli.print_version()
 	elseif date.month == 12 and date.day >= 20 and date.day <= 31 then
 		io.stderr:write "Happy holidays!\n";
 	elseif date.month == 2 and date.day == 4 and not im_sorry then
-		error "Fuck you!";
+		local tag = require "tal.errors.traced_err".leaf_tag;
+
+		error(setmetatable({
+			errors = function (self) return { tag } end
+		}, {
+			__tostring = function () return  "Fuck you!" end
+		}));
 	end
 end
 function cli.print_help()
