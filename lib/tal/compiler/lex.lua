@@ -558,7 +558,7 @@ function lexer.parse(src, fname, strip)
 
 	if sub(ctx.src, 1, 2) == "#!" then
 		local _, l = find(ctx.src, "^[^\n]*", 1);
-		i = l or #ctx.src + 1;
+		i = l + 1 or #ctx.src + 1;
 	end
 
 	while true do
