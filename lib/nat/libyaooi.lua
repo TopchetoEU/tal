@@ -1,4 +1,3 @@
-local field = require "tal.table.field";
 local ffi = require "nat.ffi";
 local libc = require "nat.libc";
 local errors = require "tal.errors";
