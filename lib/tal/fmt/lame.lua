@@ -127,7 +127,6 @@ local function parse_str(src, i, eol)
 		throw(i, errors.firstof(err, "tal.errors.syntax").msg);
 	end
 
-	j = j + 1;
 	if not res then return i end
 
 	if eol then
@@ -159,7 +158,6 @@ local function parse_num(src, i, eol)
 		throw(i, err.msg);
 	end
 
-	j = j + 1;
 	if not val then return i end
 
 	if eol then
