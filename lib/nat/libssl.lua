@@ -37,7 +37,6 @@ ffi.cdef [[
 
 	BIO *BIO_new(const BIO_METHOD *type);
 	BIO *BIO_new_mem_buf(const void *buf, int len);
-	int BIO_free(BIO *a);
 	int BIO_read_ex(BIO *b, void *data, size_t dlen, size_t *readbytes);
 	int BIO_write_ex(BIO *b, const void *data, size_t dlen, size_t *written);
 
@@ -79,10 +78,6 @@ bio_index.__index = bio_index;
 bio_index.__metatable = "nat.libssl.bio";
 local bio_type = ffi.metatype("BIO", bio_index);
 
-function bio_index:__gc()
-	return libssl.BIO_free(self);
-end
-
 --- @param n integer
 --- @param ptr ffi.cdata*
 function bio_index:read(n, ptr)
@@ -106,11 +101,11 @@ end
 
 --- @return nat.libssl.bio
 function ssl.new_bio()
-	return ffi.gc(libssl.BIO_new(libssl.BIO_s_mem()), bio_index.__gc) --[[@as nat.libssl.bio]];
+	return libssl.BIO_new(libssl.BIO_s_mem()) --[[@as nat.libssl.bio]];
 end
 --- @return nat.libssl.bio
 function ssl.bio_from_str(data)
-	return ffi.gc(libssl.BIO_new_mem_buf(data, #data), bio_index.__gc) --[[@as nat.libssl.bio]];
+	return libssl.BIO_new_mem_buf(data, #data) --[[@as nat.libssl.bio]];
 end
 
 --- @class nat.libssl.x509: ffi.cdata*
