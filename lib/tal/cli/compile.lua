@@ -1,5 +1,6 @@
-local argp = require "tal.argp"
-local fs   = require "tal.fs"
+local argp = require "tal.argp";
+local fs = require "tal.fs";
+local path = require "tal.os.path";
 
 local help_msg = [[tal compile by TopchetoEU
 
@@ -48,7 +49,7 @@ end
 return function (...)
 	local argv = argp.new(...);
 
-	--- @type { src: string, dst?: string}[]
+	--- @type { src: tal.path, dst?: tal.path }[]
 	local pairs = {};
 	local debug = false;
 
@@ -64,9 +65,9 @@ return function (...)
 		else
 			local src, dst = arg:match "^(.-):(.-)$";
 			if src then
-				table.insert(pairs, { src = src, dst = dst });
+				table.insert(pairs, { src = path.parse(src), dst = path.parse(dst) });
 			else
-				table.insert(pairs, { src = src });
+				table.insert(pairs, { src = path.parse(src) });
 			end
 		end
 	end
