@@ -317,18 +317,16 @@ function str:fullreadto(buff, n)
 	local res = 0;
 	local eof = false;
 
-	while res < n do
+	while #buff - start < n do
 		local err = catch(self.readto, errors.eof, self, buff, n);
 		if err then
 			eof = true;
 			break;
 		end
-
-		res += #buff - start;
 	end
 
 	if eof and n > 0 and res == 0 then error(errors.eof) end
-	return res;
+	return buff;
 end
 
 function str:readbyte()
