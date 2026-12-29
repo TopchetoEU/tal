@@ -442,6 +442,52 @@ function str:read_f64(be)
 	end
 end
 
+--- @param val integer | ffi.cdata*
+function str:write_i8(val)
+	local val = ffi.cast("uint8_t", val);
+	return self:writebyte(assert(tonumber(val)));
+end
+--- @param val integer | ffi.cdata*
+--- @param be? boolean = false
+function str:write_i16(val, be)
+	local val = ffi.cast("uint16_t", val);
+
+	if be then
+		self:write_i8(val & 0xFF);
+		self:write_i8(val >> 8);
+	else
+		self:write_i8(val >> 8);
+		self:write_i8(val & 0xFF);
+	end
+end
+--- @param val integer
+--- @param be? boolean = false
+function str:write_i32(val, be)
+	local val = ffi.cast("uint32_t", val);
+
+	if be then
+		self:write_i16(val & 0xFFFF);
+		self:write_i16(val >> 16);
+	else
+		self:write_i16(val >> 16);
+		self:write_i16(val & 0xFFFF);
+	end
+end
+--- @param val integer | ffi.cdata*
+--- @param be? boolean = false
+function str:write_i64(val, be)
+	local val = ffi.cast("uint64_t", val);
+
+	if be then
+		self:write_i32(val & 0xFFFFFFFFF);
+		self:write_i32(val >> 32);
+	else
+		self:write_i32(val >> 32);
+		self:write_i32(val & 0xFFFFFFFF);
+	end
+end
+
+
 --- Returns a function, which, when called, calls :read(buff, n)
 --- If :read throws errors.eof, the given function returns nil instead (to conform with the for-in protocol)
 --- @param buff ffi.cdata*
