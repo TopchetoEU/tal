@@ -25,6 +25,4 @@ if root then
 	tal = dofile(root .. "/tal/init.lua");
 end
 
-return tal(root)
-	.require "tal.entry"
-	("tal.cli", ...);
+return tal(root).require "tal.entry" ("tal.cli", ...);
