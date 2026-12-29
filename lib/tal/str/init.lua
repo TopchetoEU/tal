@@ -313,19 +313,16 @@ end
 --- @param buff? string.buffer If nil, discards the data
 --- @param n? integer If nil, reads the whole file
 function str:fullreadto(buff, n)
+	local start = #buff;
 	local res = 0;
 	local eof = false;
 
-	while true do
-		local err, curr_n = catch(self.readto, errors.eof, self, buff, n);
+	while res < n do
+		local err = catch(self.readto, errors.eof, self, buff, n);
 		if err then
 			eof = true;
 			break;
 		end
-
-		res = res + curr_n;
-		n = n - curr_n;
-		if n <= 0 then break end
 	end
 
 	if eof and n > 0 and res == 0 then error(errors.eof) end
