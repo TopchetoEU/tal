@@ -5,6 +5,11 @@ ROOT=$(dirname "$0")
 # LUAJIT="$ROOT/deps/luajit/src/luajit"
 LUAJIT=luajit
 
+if [ "$1" = "--luajit" ]; then
+	LUAJIT=$2
+	shift 2
+fi
+
 if [ "$1" = "--gdb" ]; then
 	shift 1
 	exec gdb --args "$LUAJIT" $LUAJIT_ARGS "$ROOT/bin/tal" "$@"
