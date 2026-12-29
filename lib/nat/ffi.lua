@@ -12,7 +12,7 @@ local ffi_load = ffi.load;
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function ffi.load(name, glob)
-	local ok, res, namespace = pcall(pkgpath.search, name, ffi.path, nil, nil, ffi.roots, function (path)
+	local ok, res, namespace = pcall(pkgpath.search, name, ffi.path, pkgpath.rep, nil, ffi.roots, function (path)
 		local ok, res = pcall(ffi_load, path, glob);
 		if not ok then return error(res --[[@as string]]) end
 		return res;
