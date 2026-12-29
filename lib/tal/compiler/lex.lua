@@ -198,7 +198,8 @@ local function parse_longlit(ctx, i)
 end
 
 --- @param i integer
-local function parse_hex(ctx, i)
+--- @param max_n? integer
+local function parse_hex(ctx, i, max_n)
 	local j = i;
 	local res = 0;
 	local any = false;
@@ -219,6 +220,7 @@ local function parse_hex(ctx, i)
 		end
 
 		j = j + 1;
+		if max_n and j - i >= max_n then break end
 	end
 
 	if not any then return i end
@@ -324,7 +326,7 @@ local function parse_escape_char(ctx, i, buff)
 		buff:put "\\";
 		return update_loc_flat(ctx, i, i + 1);
 	elseif byte(ctx.src, i) == chars.x then
-		local j, val = parse_hex(ctx, i + 1);
+		local j, val = parse_hex(ctx, i + 1, 2);
 		if not val then error(curr_loc(ctx), "invalid \\x escape sequence") end
 
 		buff:put(string.char(val));
