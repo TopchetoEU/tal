@@ -14,7 +14,7 @@ function romem:_read(ptr, n)
 		if n <= 0 then error(errors.eof) end
 	end
 
-	ffi.copy(ptr, self.data:sub(self.pos + 1, self.pos + n));
+	ffi.copy(ptr, self.data:sub(self.pos + 1, self.pos + n), n);
 	self.pos += n;
 	return n;
 end
