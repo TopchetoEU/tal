@@ -323,6 +323,8 @@ function str:fullreadto(buff, n)
 			eof = true;
 			break;
 		end
+
+		res += #buff - start;
 	end
 
 	if eof and n > 0 and res == 0 then error(errors.eof) end
